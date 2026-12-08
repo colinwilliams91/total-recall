@@ -1,4 +1,8 @@
-## ADDED Requirements
+## Purpose
+
+Pin the two-tier config resolution: per-repo `.tr.yaml` overrides user-level defaults through a deep merge, user-only keys are never overridable per-repo, and the resolved configuration stays inspectable.
+
+## Requirements
 
 ### Requirement: Per-repo config overrides user-level defaults
 The system SHALL implement a two-tier config precedence model where per-repo `.tr.yaml` values override `~/.tr/config.yaml` defaults on any conflicting key.

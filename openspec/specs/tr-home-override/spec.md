@@ -1,3 +1,7 @@
+## Purpose
+
+Make `TR_HOME` the test/CI isolation seam: when set, it redirects the Total Recall data directory, honored by both the cache and config path resolution.
+
 ## Requirements
 
 ### Requirement: TR_HOME environment variable redirects the Total Recall data directory

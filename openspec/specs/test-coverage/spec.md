@@ -1,3 +1,7 @@
+## Purpose
+
+Pin the test-suite coverage commitments: model-isolation tests over cache-layer 4C schema operations and the ask state machine, headless integration tests over the daemon's HTTP and MCP endpoints, golden-file coverage of the rendered views, recall package coverage, and a ROADMAP that reflects shipped and deferred phase status.
+
 ## Requirements
 
 ### Requirement: Cache layer tests cover 4C schema operations

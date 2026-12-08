@@ -1,3 +1,7 @@
+## Purpose
+
+Define the AI provider seam: one thin completion primitive the pipeline and recall engine call, with adapter behavior kept minimal — a JSON-mode hint on the request, named-provider resolution with custom base URLs, an OpenCode Go preset, graceful no-AI mode when no provider is configured, and raw net/http adapters with no external SDK.
+
 ## Requirements
 
 ### Requirement: Provider interface is a thin primitive

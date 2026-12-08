@@ -1,4 +1,8 @@
-## ADDED Requirements
+## Purpose
+
+Establish the user-level config tier: a config file at the well-known `~/.tr/config.yaml` path with safe defaults, created by `tr init` and auto-created when init is bypassed, with AI credentials living at user level only.
+
+## Requirements
 
 ### Requirement: User-level config file exists at a well-known path
 The system SHALL support a user-level configuration file at `~/.tr/config.yaml` that defines personal defaults applying across all repositories.
