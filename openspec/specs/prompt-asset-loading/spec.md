@@ -119,7 +119,7 @@ After computing the mtime delta between the override file and the embedded defau
 
 ---
 
-### Requirement: `tr config show` includes a "prompt assets" section listing resolved sources and ages
+### Requirement: `torec config show` includes a "prompt assets" section listing resolved sources and ages
 `internal/config` `Show()` SHALL, after rendering the existing config sections, query `assets.Load` for every known embedded prompt name (today only `question-generation-policy`) and print one line per resolved asset under a `prompt assets:` section header. Each line SHALL be: `  <name>: <resolved-path>  # [<source-tag>], <age>`. The `<source-tag>` is one of `embedded`, `override`, or `fallback`; the `<age>` is a human-readable mtime-relative string (e.g., `embedded` for the no-override case, `6mo old` for an override). The section lives at the end of the `Show()` output.
 
 #### Scenario: No override — section lists embedded default

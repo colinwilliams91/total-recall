@@ -30,7 +30,7 @@ The query SHALL be `SELECT branch, COUNT(*) FROM questions WHERE delivered_at IS
 
 ---
 
-### Requirement: `tr status` queries /recall/stale and prints a per-branch advisory
+### Requirement: `torec status` queries /recall/stale and prints a per-branch advisory
 `cmd/.../main.go`'s `runStatus()` function SHALL call `hooks.FindRepoRoot()` to resolve the current repo. If not in a git repo, the stale-questions advisory block SHALL be skipped silently (no error, no output). If in a git repo, it SHALL call `GET /recall/stale?repo=<resolved-repo>` and, on success (200 OK), inspect the `branches` object in the response. For each branch with `count > 0`, it SHALL print:
 
 ```
@@ -50,7 +50,7 @@ The advisory block SHALL print AFTER the existing daemon-status and config-show 
 - **WHEN** `torec status` is run inside `/path/X` on branch `main`, and no questions for `/path/X` have `delivered_at IS NULL`
 - **THEN** no stale-questions advisory is printed
 
-#### Scenario: tr status outside a git repo
+#### Scenario: torec status outside a git repo
 - **WHEN** `torec status` is run from a directory that is not inside a git repository
 - **THEN** the stale-questions advisory block is skipped silently; the daemon-health and config-show blocks still print
 

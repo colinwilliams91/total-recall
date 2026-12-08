@@ -5,7 +5,7 @@ TBD - created by archiving change install-docs-detection-warning. Update Purpose
 ## Requirements
 
 
-### Requirement: tr init checks whether tr is on PATH before prompting
+### Requirement: torec init checks whether tr is on PATH before prompting
 `torec init` SHALL, as its first action before any user-facing prompts are shown, detect whether `torec` is reachable via `exec.LookPath("torec")` on Unix (or `Get-Command torec` on Windows PowerShell). The detection MUST NOT modify any shell rc file (`~/.bashrc`, `~/.zshrc`, `$PROFILE`, etc.). When `torec` is found on PATH, `torec init` SHALL proceed silently with no PATH-related output.
 
 #### Scenario: tr is on PATH
