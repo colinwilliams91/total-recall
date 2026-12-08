@@ -552,11 +552,11 @@ func TestAssetSyncUnresolvableDataDirExits1(t *testing.T) {
 	}
 }
 
-// TestShippedPolicyCarriesResurfacedFraming verifies `torec asset show` loads
+// TestShippedPolicyCarriesDueConceptFraming verifies `torec asset show` loads
 // the shipped asset (embedded resolution line) and that the question-generation
-// policy body carries the resurfaced-concept framing section, which the
-// synthesis request then composes into its system turn.
-func TestShippedPolicyCarriesResurfacedFraming(t *testing.T) {
+// policy body carries the Due Concepts framing section, which the synthesis
+// request then composes into its system turn.
+func TestShippedPolicyCarriesDueConceptFraming(t *testing.T) {
 	isolateHome(t)
 
 	showOut, err := runAssetCmd(t, showAssetCmd(), nil, nil)
@@ -575,7 +575,7 @@ func TestShippedPolicyCarriesResurfacedFraming(t *testing.T) {
 		t.Fatalf("expected the embedded default, got source %q", asset.Source)
 	}
 	for _, fragment := range []string{
-		"## Resurfaced Concepts",
+		"## Due Concepts",
 		"retention bonus",
 		"Never reference, imply, or invent a commit",
 		"durable understanding",
@@ -586,7 +586,7 @@ func TestShippedPolicyCarriesResurfacedFraming(t *testing.T) {
 	}
 
 	req := recall.SynthesisRequest(nil, "", "", asset.Body, "intermediate", nil, "m")
-	if !strings.Contains(req.System, "## Resurfaced Concepts") {
-		t.Fatalf("expected the composed system turn to carry the resurfaced framing, got %q", req.System)
+	if !strings.Contains(req.System, "## Due Concepts") {
+		t.Fatalf("expected the composed system turn to carry the Due Concepts framing, got %q", req.System)
 	}
 }

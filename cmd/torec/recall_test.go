@@ -484,7 +484,7 @@ func TestSynthesisRequestMaxTokensAndJSON(t *testing.T) {
 	}
 }
 
-// ── resurfaced-concept synthesis (spaced-repetition-resurfacing, task 2.3) ───
+// ── Bonus Question synthesis (spaced-repetition-resurfacing, task 2.3) ───
 
 // TestSynthesizeResurfacedComposesConceptOnlyRequest verifies the bonus
 // synthesis request shape: the due concept leads the feed the way FocusConcepts

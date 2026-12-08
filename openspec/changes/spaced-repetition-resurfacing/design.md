@@ -172,7 +172,7 @@ reads the same Selection/Hit/Miss history).
 A session that dies between acceptance and resolution is intentional
 non-exit, not a gap: the Bonus Question never resolved, so the concept
 keeps its single future offer. The serve-time defer stands — the concept
-becomes eligible again one day after the offer was served — and no decline is
+comes due again one day after the offer was served — and no decline is
 recorded. Only a resolved Bonus Question spends the one-resurface budget
 (see docs/adr/0006).
 
@@ -246,7 +246,7 @@ COMMIT
 - [Serve-time defer races a slow accept] → acceptance overrides the defer and
   the row exits when the Bonus Question resolves; a session killed after
   acceptance falls back to the standing defer (intentional non-exit, see
-  D10); no double-offer window exists because the row is not eligible again
+  D10); no double-offer window exists because the row is not due again
   until one day after serve.
 
 ## Migration Plan

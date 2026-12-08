@@ -54,7 +54,7 @@ When the daemon serves a bonus offer for a concept, it SHALL immediately push th
 
 #### Scenario: Session is killed at the offer
 - **WHEN** the ask session terminates while the bonus offer is displayed (Ctrl+C, timeout, closed terminal window) without an explicit accept or decline
-- **THEN** no decline is recorded for the concept and the concept becomes eligible again one day after the offer was served
+- **THEN** no decline is recorded for the concept and the concept comes due again one day after the offer was served
 
 #### Scenario: Offer is accepted
 - **WHEN** the user accepts the offer
@@ -65,7 +65,7 @@ When the user explicitly declines an offer, the system SHALL record a decline fo
 
 #### Scenario: First decline defers without exiting
 - **WHEN** the user declines an offer for the first time
-- **THEN** the concept's decline count is 1, the concept is not offered again until its deferred eligibility time, and it remains in the loop
+- **THEN** the concept's decline count is 1, the concept is not offered again until one day after the offer was served, and it remains in the loop
 
 #### Scenario: Third decline exits the concept
 - **WHEN** the user declines offers for a concept three times
@@ -99,4 +99,4 @@ When the user accepts an offer, the system SHALL synthesize a brand-new question
 
 #### Scenario: Session killed after acceptance but before the Bonus Question resolves
 - **WHEN** the user accepts an offer but the session terminates before the Bonus Question resolves (killed, closed terminal, timeout)
-- **THEN** the concept is NOT exited from the loop — the Bonus Question never resolved, so the concept keeps its single future offer; no decline is recorded and the concept becomes eligible again one day after the offer was served (the serve-time defer stands; intentional per docs/adr/0006, not a gap)
+- **THEN** the concept is NOT exited from the loop — the Bonus Question never resolved, so the concept keeps its single future offer; no decline is recorded and the concept comes due again one day after the offer was served (the serve-time defer stands; intentional per docs/adr/0006, not a gap)

@@ -177,7 +177,7 @@ func (e *Engine) Synthesize(ctx context.Context, repo, branch, model string, syn
 
 // focusResolver pins one resolution for a synthesis call: a concrete
 // difficulty level plus the concept slugs to lead the feed with. It exists so
-// callers that already know the targeting (the resurfaced-concept path) can
+// callers that already know the targeting (the Bonus Question synthesis path) can
 // ride the same Synthesize machinery Commit Questions use, without the
 // resolver re-deriving a resolution from a commit signal it does not have.
 type focusResolver struct {

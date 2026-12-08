@@ -1181,7 +1181,7 @@ UPDATE resurfacing SET exit_reason = ?
 WHERE exit_reason IS NULL
   AND slug IN (SELECT slug FROM question_concepts WHERE question_id = ?)`,
 		ExitAnsweredOut, questionID); err != nil {
-		return false, fmt.Errorf("exiting resurfaced concepts: %w", err)
+		return false, fmt.Errorf("exiting Bonus Question concepts: %w", err)
 	}
 	return true, nil
 }

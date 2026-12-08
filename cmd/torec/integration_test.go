@@ -2059,7 +2059,7 @@ func resurfacingRowFromRawDB(t *testing.T, slug string) resurfacingState {
 // TestRecallBonusDueServesAndDefers verifies the offer contract: the most-
 // overdue due concept is served with its registry prose, the serve applies the
 // one-day defer and counts the resurface, and the second request finds nothing
-// due (the row is no longer eligible) → 204.
+// due (the row comes due again one day after serve) → 204.
 func TestRecallBonusDueServesAndDefers(t *testing.T) {
 	_, store, baseURL := startTestDaemon(t)
 	seedDueConcept(t, store, "bonus_due", "bonus concept prose", 2)
@@ -2460,7 +2460,7 @@ func TestRecallBonusAcceptKilledBeforeResolve(t *testing.T) {
 // TestMCPContractUnchangedWithDueConcept verifies the MCP surface is untouched
 // with resurfacing enabled and a concept due: recall_next / recall_select keep
 // their exact response key sets and resources keep their shapes — no bonus
-// offer, no resurfaced question, no new fields.
+// offer, no Bonus Question, no new fields.
 func TestMCPContractUnchangedWithDueConcept(t *testing.T) {
 	_, store, baseURL := startTestDaemon(t)
 	ctx := context.Background()
@@ -2625,7 +2625,7 @@ func TestResurfacingHeadlessLoop(t *testing.T) {
 		t.Fatalf("expected a live row after the correct answer, got %q", row.ExitReason.String)
 	}
 	if due := time.Until(row.NextEligible); due < 6*24*time.Hour || due > 8*24*time.Hour {
-		t.Fatalf("expected ~7d eligibility, got %v", due)
+		t.Fatalf("expected next_eligible ~7d out, got %v", due)
 	}
 	// 4. Not due yet: the ask-session probe reports no offer.
 	probe := mustGET(t, baseURL, "/recall/bonus")

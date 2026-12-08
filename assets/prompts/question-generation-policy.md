@@ -202,7 +202,7 @@ If AI introduced:
 
 …force conceptual reflection afterward.
 
-## Resurfaced Concepts (knowledge-retention bonus framing)
+## Due Concepts (knowledge-retention bonus framing)
 
 Some questions are Bonus Questions presented as a knowledge-retention bonus:
 the focused lead section names a concept that has a past Hit and is about to
