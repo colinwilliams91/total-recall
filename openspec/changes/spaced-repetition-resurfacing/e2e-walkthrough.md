@@ -63,7 +63,7 @@ tests and the offer-view golden file in `cmd/torec/ask_test.go` / `golden_test.g
   ask session when nothing is due.
 - The offer prose mirrors the registry prose; with this run's extractor the
   prose equals the slug (`code_commenting`). TUI framing still labels it as a
-  retention bonus, and richer extractor prose flows through unchanged.
+  knowledge-retention bonus, and richer extractor prose flows through unchanged.
 - Cross-repo eligibility is by construction (user-scoped scheduler rows); this
   walkthrough used one repo, and the integration tests cover the cross-repo case
   selection.

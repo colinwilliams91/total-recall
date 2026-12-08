@@ -35,7 +35,7 @@ When the shell ask session requests a bonus offer after resolving its commit que
 
 #### Scenario: A due concept is offered on a commit in another repository
 - **WHEN** a concept seeded from repository A is due and the user commits in repository B, then answers the commit question in the ask session
-- **THEN** the ask session is offered a bonus about that concept (the deliberate exception to commit-diff relevance, labeled as a bonus offer)
+- **THEN** the ask session is offered a bonus about that concept (the deliberate exception to Commit Question relevance, framed as a knowledge-retention bonus)
 
 #### Scenario: No concept is due
 - **WHEN** the ask session requests a bonus offer and no eligible concept is due
@@ -99,4 +99,4 @@ When the user accepts an offer, the system SHALL synthesize a brand-new question
 
 #### Scenario: Session killed after acceptance but before the Bonus Question resolves
 - **WHEN** the user accepts an offer but the session terminates before the Bonus Question resolves (killed, closed terminal, timeout)
-- **THEN** the concept is NOT exited from the loop — the retention question never happened, so the concept keeps its single future offer; no decline is recorded and the concept becomes eligible again one day after the offer was served (the serve-time defer stands; intentional per docs/adr/0006, not a gap)
+- **THEN** the concept is NOT exited from the loop — the Bonus Question never resolved, so the concept keeps its single future offer; no decline is recorded and the concept becomes eligible again one day after the offer was served (the serve-time defer stands; intentional per docs/adr/0006, not a gap)

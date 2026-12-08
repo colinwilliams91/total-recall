@@ -2363,8 +2363,8 @@ func TestRecallBonusAcceptSynthesisFailure(t *testing.T) {
 
 // TestRecallBonusAcceptKilledBeforeResolve pins the kill-after-accept
 // scenario: the accept stores the bonus question delivered but unresolved,
-// then the session dies before it resolves. The retention question never
-// happened, so the concept must stay in the loop — no decline, no exit, the
+// then the session dies before it resolves. The Bonus Question never
+// resolved, so the concept must stay in the loop — no decline, no exit, the
 // serve-time defer stands, a re-probe finds nothing due, and the orphaned
 // delivered row never leaks into a later session's recall_next.
 func TestRecallBonusAcceptKilledBeforeResolve(t *testing.T) {
@@ -2409,7 +2409,7 @@ func TestRecallBonusAcceptKilledBeforeResolve(t *testing.T) {
 	// The session dies here: no select, no skip, no decline.
 	row := resurfacingRowFromRawDB(t, "bonus_due")
 	if row.ExitReason.Valid {
-		t.Fatalf("expected no exit (the retention question never happened), got %q", row.ExitReason.String)
+		t.Fatalf("expected no exit (the Bonus Question never resolved), got %q", row.ExitReason.String)
 	}
 	if row.DeclinedCount != 0 {
 		t.Fatalf("expected no decline recorded, got %d", row.DeclinedCount)
@@ -2489,7 +2489,7 @@ func TestMCPContractUnchangedWithDueConcept(t *testing.T) {
 	}
 	assertExactKeys(t, "recall_next", next, "id", "question_type", "question", "choices")
 	if next["question"] != "mcp contract question" {
-		t.Fatalf("expected the commit-diff question, got %v", next["question"])
+		t.Fatalf("expected the Commit Question, got %v", next["question"])
 	}
 	id := int64(next["id"].(float64))
 
@@ -2656,7 +2656,7 @@ func TestResurfacingHeadlessLoop(t *testing.T) {
 		t.Fatalf("expected the serve-time defer, got %v", due)
 	}
 
-	// 6. Accept: a fresh retention question is synthesized (third AI call in
+	// 6. Accept: a fresh Bonus Question is synthesized (third AI call in
 	// the sequence), already delivered to this session.
 	accept := mustPOST(t, baseURL, "/recall/bonus/accept",
 		[]byte(`{"slug":"circuit_breaker","repo":"/repo/test","branch":"main"}`))

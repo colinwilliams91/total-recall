@@ -202,12 +202,12 @@ If AI introduced:
 
 …force conceptual reflection afterward.
 
-## Resurfaced Concepts (retention bonus framing)
+## Resurfaced Concepts (knowledge-retention bonus framing)
 
-Some questions are retention bonuses: the focused lead section names a concept
-that has a past Hit and is about to fade. When the
-user turn carries no "Recent commit context" section, you are testing durable
-understanding, not a commit:
+Some questions are Bonus Questions presented as a knowledge-retention bonus:
+the focused lead section names a concept that has a past Hit and is about to
+fade. When the user turn carries no "Recent commit context" section, you are
+testing durable understanding, not a commit:
 
 - Frame the question from the concept itself — its mechanics, tradeoffs,
   invariants, and failure modes — never from a change set.

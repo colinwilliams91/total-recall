@@ -144,8 +144,8 @@ type feedbackMsg struct {
 }
 type skipMsg struct{}
 
-// bonusOfferMsg is a served retention-bonus offer: the due concept's slug and
-// the registry prose the offer is framed with.
+// bonusOfferMsg is a served Bonus Offer: the due concept's slug and the
+// registry prose the offer is framed with.
 type bonusOfferMsg struct {
 	slug  string
 	prose string
@@ -546,9 +546,10 @@ func (m askModel) View() string {
 }
 
 // renderOfferView renders the commit question's feedback inline (the offer
-// comes after the feedback, per the session contract) followed by the framed
-// retention-bonus offer. While the accepted bonus is synthesizing, the
-// thinking animation covers the wait.
+// comes after the feedback, per the session contract) followed by the Bonus
+// Offer labeled with the knowledge-retention bonus framing. While the
+// accepted offer synthesizes its Bonus Question, the thinking animation
+// covers the wait.
 func renderOfferView(offer bonusOfferMsg, fr feedbackMsg, awaiting bool, frame int) string {
 	var b strings.Builder
 	if fr.correct {

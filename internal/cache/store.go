@@ -146,8 +146,8 @@ const (
 	resurfacingDeclineCap               = 3
 
 	// ResurfacedOrigin is the queued-event payload origin value that marks a
-	// question as a resurfaced bonus, letting the answer flow distinguish it
-	// from commit-diff questions (provenance for downstream statistics and
+	// question as a Bonus Question, letting the answer flow distinguish it
+	// from Commit Questions (provenance for downstream statistics and
 	// the answered-out exit trigger).
 	ResurfacedOrigin = "resurfaced"
 )
@@ -1053,7 +1053,7 @@ type queuedEventPayload struct {
 
 // parseQueuedEventPayload decodes a queued payload value. Absent or
 // unparseable payloads decode to the zero value — the Retention Interval treats an empty
-// difficulty as intermediate and a blank origin as a commit-diff question.
+// difficulty as intermediate and a blank origin as a Commit Question.
 func parseQueuedEventPayload(raw sql.NullString) queuedEventPayload {
 	var p queuedEventPayload
 	if raw.Valid && raw.String != "" {
@@ -1111,11 +1111,11 @@ FROM questions q WHERE q.id = ?`, questionID).Scan(&correct)
 }
 
 // resurfacingAfterAnswer applies the scheduler side-effects of a resolved
-// (answered) question inside the answer transaction. A resurfaced bonus
-// question exits its concepts answered-out regardless of correctness — max
-// one resurface. A correct commit-diff answer seeds or renews eligibility for
-// every concept of the question; incorrect answers seed nothing (misses feed
-// the weakness loop instead).
+// (answered) question inside the answer transaction. A Bonus Question exits
+// its concepts answered-out regardless of correctness — max one resurface.
+// A Hit on a Commit Question seeds or renews eligibility for every concept
+// of the question; Misses seed nothing (they feed the weakness loop
+// instead).
 func resurfacingAfterAnswer(ctx context.Context, tx *sql.Tx, questionID int64) (bool, error) {
 	exited, err := resurfacingExitBonusInTx(ctx, tx, questionID)
 	if err != nil || exited {
@@ -1163,9 +1163,9 @@ WHERE resurfacing.exit_reason IS NULL`, slug, now, next, interval); err != nil {
 	return false, nil
 }
 
-// resurfacingExitBonusInTx exits the scheduler rows of a resurfaced bonus
-// question as answered-out and reports whether it did. A blank origin is a
-// commit-diff question — no scheduler action.
+// resurfacingExitBonusInTx exits the scheduler rows of a Bonus Question as
+// answered-out and reports whether it did. A blank origin is a Commit
+// Question — no scheduler action.
 func resurfacingExitBonusInTx(ctx context.Context, tx *sql.Tx, questionID int64) (bool, error) {
 	var payload sql.NullString
 	if err := tx.QueryRowContext(ctx,

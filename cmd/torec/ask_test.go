@@ -851,7 +851,8 @@ func TestAskBonusQuestionResolvedEndsSession(t *testing.T) {
 }
 
 // TestAskOfferViewRendersAgreedCopy verifies the offer view renders the commit
-// feedback inline, the retention framing, and the agreed offer prompt.
+// feedback inline, the knowledge-retention bonus framing, and the agreed
+// offer prompt.
 func TestAskOfferViewRendersAgreedCopy(t *testing.T) {
 	m := offerModel()
 	view := m.View()

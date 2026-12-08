@@ -170,7 +170,7 @@ weakness loop automatically by the existing Performance resolver, which
 reads the same Selection/Hit/Miss history).
 
 A session that dies between acceptance and resolution is intentional
-non-exit, not a gap: the retention question never happened, so the concept
+non-exit, not a gap: the Bonus Question never resolved, so the concept
 keeps its single future offer. The serve-time defer stands — the concept
 becomes eligible again one day after the offer was served — and no decline is
 recorded. Only a resolved Bonus Question spends the one-resurface budget
