@@ -4,7 +4,7 @@ Surface a single recall question in the interactive terminal after each commit: 
 ## Requirements
 
 
-### Requirement: tr ask exits silently in non-interactive contexts
+### Requirement: torec ask exits silently in non-interactive contexts
 On startup, `torec ask` SHALL check `term.IsTerminal(int(os.Stdout.Fd()))`. If false (CI/CD, piped output, non-TTY), it SHALL exit 0 immediately with no output.
 
 #### Scenario: Non-TTY context (CI)
@@ -12,23 +12,23 @@ On startup, `torec ask` SHALL check `term.IsTerminal(int(os.Stdout.Fd()))`. If f
 - **THEN** the command exits 0 with no output, no network call, no error
 
 
-### Requirement: tr ask resolves repo root and branch before sending any request to the daemon
+### Requirement: torec ask resolves repo root and branch before sending any request to the daemon
 Before polling, `torec ask` SHALL resolve both the current repository root via `hooks.FindRepoRoot()` (which runs `git rev-parse --show-toplevel`) AND the current branch via a new `resolveAskBranch()` helper (which runs `git rev-parse --abbrev-ref HEAD`). The resolved `repo` and `branch` SHALL be sent as query parameters on `GET /recall/next?repo=<...>&branch=<...>` requests. When `FindRepoRoot()` fails (user is not inside a git repo) OR `resolveAskBranch()` returns `""` (detached HEAD), `torec ask` SHALL print an advisory to stderr and exit 0 without sending any HTTP request to the daemon — no "global pool" fallback exists.
 
-#### Scenario: tr ask inside a git repo on a named branch
+#### Scenario: torec ask inside a git repo on a named branch
 - **WHEN** `torec ask` is invoked inside `/home/user/myproject` (a git repo) on branch `feature-X`
 - **THEN** it sends `GET /recall/next?repo=/home/user/myproject&branch=feature-X`; only questions tagged with that repo AND branch can be dequeued
 
-#### Scenario: tr ask outside a git repo
+#### Scenario: torec ask outside a git repo
 - **WHEN** `torec ask` is invoked outside any git repository
 - **THEN** it prints `[ask] not inside a git repo — skipping this recall window` to stderr and exits 0 without sending any HTTP request (no "global pool" dequeue, no polling)
 
-#### Scenario: tr ask in detached HEAD
+#### Scenario: torec ask in detached HEAD
 - **WHEN** `torec ask` is invoked inside a git repo but `git rev-parse --abbrev-ref HEAD` returns `""` (detached HEAD during rebase, submodule, or CI clone)
 - **THEN** it prints `[ask] detached HEAD — no branch context; skipping this recall window` to stderr and exits 0 without sending any HTTP request
 
 
-### Requirement: tr ask answer and skip POSTs include the resolved repo (branch accepted for symmetry, ID-keyed)
+### Requirement: torec ask answer and skip POSTs include the resolved repo (branch accepted for symmetry, ID-keyed)
 The `POST /recall/answer` endpoint is ID-keyed — the question ID is globally unique across repos and branches, so the `repo` and `branch` query parameters are accepted but do not affect the operation. `torec ask` SHALL include the resolved `repo` on `postAnswer` and `postSkip` POSTs for consistency with the `GET /recall/next` request (the daemon accepts the param symmetrically). The `branch` query parameter MAY be included for symmetry but is not required by the answer endpoint.
 
 #### Scenario: User answers a question
@@ -36,7 +36,7 @@ The `POST /recall/answer` endpoint is ID-keyed — the question ID is globally u
 - **THEN** `torec ask` POSTs `{"id":N,"answer_index":K}` to `/recall/answer?repo=/path/X&branch=feature-X&feedback=true` (`branch` included for symmetry only)
 
 
-### Requirement: tr ask displays a "Thinking." animation while polling
+### Requirement: torec ask displays a "Thinking." animation while polling
 In an interactive TTY, `torec ask` SHALL display a cycling animation: `Thinking.` → `Thinking..` → `Thinking...` → `Thinking.` (reset), advancing one frame every 400ms. The animation SHALL render on a single line.
 
 If no question has arrived and 4 seconds or less remain in the timeout window, `torec ask` SHALL replace the cycling animation with `You're all caught up on your recall questions. Great job 🤖🤖` while continuing to poll.
@@ -50,7 +50,7 @@ If no question has arrived and 4 seconds or less remain in the timeout window, `
 - **THEN** the cycling animation is replaced with `You're all caught up on your recall questions. Great job 🤖🤖`
 
 
-### Requirement: tr ask renders the question and captures a keypress
+### Requirement: torec ask renders the question and captures a keypress
 When `GET /recall/next` returns a question, `torec ask` SHALL clear the animation line and render the question with numbered choices. It SHALL wait for a keypress: any displayed numeric choice selects that answer, `Enter` skips, `q`/`Esc` exits silently. The answer POST SHALL include the `repo` query parameter matching the one used for dequeue (`branch` is included for symmetry, but the answer endpoint is ID-keyed).
 
 #### Scenario: User selects a choice
@@ -100,7 +100,7 @@ When the user presses `q` or `Esc`, `torec ask` SHALL transition to `stateDone` 
 - **THEN** `torec ask` transitions to `stateDone` immediately, makes no `POST /recall/answer`, prints nothing, and the question remains unclaimed in the queue for its repo and branch
 
 
-### Requirement: tr ask shows terminal feedback on timeout and daemon unreachable
+### Requirement: torec ask shows terminal feedback on timeout and daemon unreachable
 If `--timeout N` seconds elapse without a question received, `torec ask` SHALL display the caught-up message during the final 4 seconds, then exit 0 with the message stored in `am.advisory`. If the daemon is not reachable, `torec ask` SHALL store the daemon-unreachable message in `am.advisory` and exit 0.
 
 #### Scenario: Timeout elapsed (no question for the repo and branch)

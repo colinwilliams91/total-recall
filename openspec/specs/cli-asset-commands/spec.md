@@ -8,7 +8,7 @@ Inspect and manage the runtime override of the shipped prompt-asset policy from 
 
 
 
-### Requirement: `tr asset show` enumerates resolved prompt assets in plain text
+### Requirement: `torec asset show` enumerates resolved prompt assets in plain text
 `torec asset show` SHALL enumerate every prompt asset known to the daemon. For each asset, it SHALL print one line with four tab-separated columns: `<name>`, `<source>` (one of `embedded`, `$TR_HOME`, `fallback`, `inactive`), `<resolved-path>` (the absolute path the asset was loaded from, or `<embedded>` when no override is in effect), and `<age>` (a human-readable mtime-relative string such as `embedded`, `6mo old`, or `2d old`). The output SHALL be plain text suitable for `awk`/`grep` parsing — no JSON, no table decoration. The command SHALL NOT require the daemon to be running (it reads the filesystem state of the data dir's `prompts/` directory directly — the Total Recall data dir is `$TR_HOME` when set, else `~/.tr` — plus the embedded bytes available from the binary).
 
 #### Scenario: No overrides — embedded default
@@ -28,7 +28,7 @@ Inspect and manage the runtime override of the shipped prompt-asset policy from 
 - **THEN** the command exits 0 with valid output — `show` reads disk state and the binary's embedded bytes, not daemon state
 
 
-### Requirement: `tr asset show` tags slot files that shadow no shipped asset as `inactive`
+### Requirement: `torec asset show` tags slot files that shadow no shipped asset as `inactive`
 `torec asset show` SHALL classify each entry in the four-column output by whether the file's name corresponds to a shipped (embedded) asset. Files under the data dir's `prompts/` directory whose name does not correspond to any shipped asset SHALL be printed with source `inactive` — with their resolved path and human age still populated — instead of the `$TR_HOME` tag used for active overrides. A file listed as `inactive` SHALL NOT be loaded by the engine and SHALL NOT affect quiz generation; the tag exists to make that fact visible. Active overrides and embedded defaults are unaffected and keep their existing tags. The command SHALL NOT require the daemon for this classification (it is derivable from `EmbeddedNames()` and directory contents alone).
 
 #### Scenario: Shipped-name override remains active
@@ -106,7 +106,7 @@ Inspect and manage the runtime override of the shipped prompt-asset policy from 
 ---
 
 
-### Requirement: `tr asset reset|sync` validate the `<name>` argument before path construction
+### Requirement: `torec asset reset|sync` validate the `<name>` argument before path construction
 `torec asset reset` and `torec asset sync` SHALL validate an explicit `<name>` argument against `^[a-z0-9-]+$` (a single lowercase-hyphenated token, matching shipped asset naming) before joining it into a path. An argument that is empty after trimming, contains path separators, dots, whitespace, or characters outside the pattern SHALL be rejected with exit 1 and a message naming the offending argument and the expected form (`invalid asset name '<arg>' — expected a single lowercase-hyphenated name, e.g. 'question-generation-policy'`). No file operation SHALL be attempted for an invalid name. The no-argument forms of `reset` are not affected — they target the sole shipped asset by enumeration.
 
 #### Scenario: Canonical name is accepted
@@ -122,7 +122,7 @@ Inspect and manage the runtime override of the shipped prompt-asset policy from 
 - **THEN** exit 1 with `invalid asset name` and the expected form; no file is touched
 
 
-### Requirement: `tr asset` self-documents the override loop in long help
+### Requirement: `torec asset` self-documents the override loop in long help
 The `asset` command SHALL carry long help text (Cobra `Long`) that explains, in plain language: what prompt-asset overrides are (a markdown file in the data dir's `prompts/` directory replacing the shipped default), the inspect → recover loop (`show` / `reset` / `sync`), and the restart caveat (the daemon picks up file mutations on next `torec serve` start). `torec asset --help` and `torec help asset` SHALL both render it. The help text is user documentation in the terminal — no new flags or subcommands are introduced by this requirement.
 
 #### Scenario: Long help renders the override loop

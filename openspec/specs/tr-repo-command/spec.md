@@ -5,7 +5,7 @@ TBD - created by archiving change init-repo-split. Update Purpose after archive.
 ## Requirements
 
 
-### Requirement: tr repo resolves the actual git hooks directory via git rev-parse
+### Requirement: torec repo resolves the actual git hooks directory via git rev-parse
 `torec repo` SHALL resolve the hooks directory by running `git rev-parse --git-path hooks` (NOT the `filepath.Join(repoRoot, ".git", "hooks")` shortcut which is wrong inside linked worktrees where `.git` is a pointer file). If the resolved path is relative, it SHALL be absolutized via `filepath.Join(repoRoot, resolved)` (git may emit a relative `.git/hooks` in normal repos). The absolutized result SHALL be used for both the dispatch hooks installation (via `hooks.NewInstaller(repoRoot, hooksDir)`) and the post-commit install (`os.WriteFile(filepath.Join(hooksDir, "post-commit"), ...)`).
 
 The helper `hooks.ResolveHooksDir(repoRoot string)` SHALL implement the above logic and be idempotent (same repo root + same git configuration always yields the same result). It SHALL return an error when:
@@ -27,19 +27,19 @@ On error, `torec repo` SHALL print the error advisory and exit non-zero.
 - **THEN** `ResolveHooksDir` returns `( "", error )` with the wrapped error message; `torec repo` prints the error and `os.Exit(1)`
 
 
-### Requirement: tr repo writes .tr.yaml with hook enablement
+### Requirement: torec repo writes .tr.yaml with hook enablement
 `torec repo` SHALL run a huh form prompting the user to enable each of: pre-commit, commit-msg, pre-push. The form SHALL pre-populate from existing `.tr.yaml` if present in the resolved repo root. After confirmation, `torec repo` SHALL write `.tr.yaml` via `config.WriteRepoConfig(repoRoot, repoCfg)`. The form SHALL NOT touch `~/.tr/config.yaml` (user-level config is `torec init`'s territory). Re-running `torec repo` re-prompts only the hook-enablement questions.
 
-#### Scenario: Fresh tr repo with existing .tr.yaml
+#### Scenario: Fresh torec repo with existing .tr.yaml
 - **WHEN** `torec repo` is run in `/path/to/repo` and `.tr.yaml` exists with `hooks.pre-commit: true, hooks.commit-msg: false, hooks.pre-push: false`
 - **THEN** the form pre-populates with `pre-commit=true`, `commit-msg=false`, `pre-push=false`; the user confirms or changes; the new state is written back to `/path/to/repo/.tr.yaml`
 
-#### Scenario: Fresh tr repo with no existing .tr.yaml
+#### Scenario: Fresh torec repo with no existing .tr.yaml
 - **WHEN** `torec repo` is run in `/path/to/repo` and no `.tr.yaml` exists
 - **THEN** the form pre-populates with `pre-commit=true` (sensible default), `commit-msg=false`, `pre-push=false`; the user confirms; `.tr.yaml` is written fresh
 
 
-### Requirement: tr repo installs dispatch hooks via the resolved hooks dir
+### Requirement: torec repo installs dispatch hooks via the resolved hooks dir
 After writing `.tr.yaml`, `torec repo` SHALL call `hooks.NewInstaller(repoRoot, hooksDir)` (where `hooksDir` is the absolutized result from `ResolveHooksDir`) and then `installer.InstallEnabled(repoCfg.Hooks)`. The install SHALL write the enabled hook scripts (pre-commit, commit-msg, pre-push and their `.bat` siblings) into `<hooksDir>`. Existing managed hooks (detected via the `# total-recall managed` sentinel) are overwritten in place. Existing unmanaged hooks are chained before the TR dispatch body.
 
 #### Scenario: Fresh install in a normal repo
@@ -59,7 +59,7 @@ After writing `.tr.yaml`, `torec repo` SHALL call `hooks.NewInstaller(repoRoot, 
 - **THEN** the existing content is chained before the TR dispatch body (per the existing installer chain pattern), and the new file is written
 
 
-### Requirement: tr repo installs the post-commit hook via the resolved hooks dir
+### Requirement: torec repo installs the post-commit hook via the resolved hooks dir
 After the dispatch hooks are installed, `torec repo` SHALL install the post-commit hook at `<hooksDir>/post-commit` via `os.WriteFile(filepath.Join(hooksDir, "post-commit"), []byte(postCommitScript), 0o755)`. The post-commit install path is `<hooksDir>/post-commit` — NEVER `filepath.Join(repoRoot, ".git", "hooks", "post-commit")` — because that combination breaks in linked worktrees.
 
 If the write fails (e.g. permissions), `torec repo` SHALL print a warning but continue (the dispatch hooks are already installed; the post-commit hook is a single recall-question surface; its absence degrades UX but doesn't break the repo).
