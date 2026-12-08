@@ -1193,13 +1193,13 @@ type BonusOffer struct {
 	Prose string
 }
 
-// DueBonusOffer selects the most-overdue eligible concept: the largest
+// DueBonusOffer selects the most-overdue due concept: the largest
 // now − next_eligible_after overage wins (smallest next_eligible_after),
 // ties broken by oldest seeding time. Nil when nothing is due — eligibility
-// requires a live (non-exited) row past its next-eligible time. The lookup is
-// user-scoped on purpose: a concept seeded from one repo may surface during
-// another repo's commit, the deliberate exception to "questions follow the
-// diff".
+// requires a live (non-exited) row; being due additionally requires the
+// Retention Interval elapsed. The lookup is user-scoped on purpose: a
+// concept seeded from one repo may surface during another repo's commit,
+// the deliberate exception to "questions follow the diff".
 func (s *Store) DueBonusOffer(ctx context.Context) (*BonusOffer, error) {
 	row := s.db.QueryRowContext(ctx, `
 SELECT r.slug, cr.prose
