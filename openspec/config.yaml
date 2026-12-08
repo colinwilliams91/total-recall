@@ -3,10 +3,11 @@ schema: spec-driven
 context: |
   Project: Total Recall
 
-  Total Recall is a cognition-preservation developer tool (Go binary `torec`) that
-  quizzes engineers on the concepts in their Git commits: a daemon (localhost:7331)
-  runs the pipeline behind Git hooks, synthesizes questions via BYOK AI providers,
-  and delivers them through the `torec ask` TUI and an MCP server.
+  Total Recall is a git-integrated memory system (Go binary `torec`): it extracts
+  concepts from your Git commits, stores them, and resurfaces them as questions
+  you answer to remember. A daemon (localhost:7331) runs the pipeline behind Git
+  hooks, synthesizes questions via BYOK AI providers, and delivers them through
+  the `torec ask` TUI and an MCP server.
 
   The high-level launch plan — milestone waves (A: install & lifecycle, B: retention
   loop, C: launch assets), the branch model, and the definition of market-ready —

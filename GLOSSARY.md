@@ -88,6 +88,9 @@ An Eligible concept whose Retention Interval has elapsed — the state a Bonus O
 **Bonus Offer**:
 The opt-in prompt the ask session makes for one due concept — most-overdue first — after the Commit Question is resolved. Serving it defers the concept one day regardless of the reply; an explicit decline counts toward the three-decline exit.
 
+**Decline**:
+The explicit `n` on a Bonus Offer: count-only toward the three-decline exit — the serve-time defer already stands. Distinct from a Skip, which declines to answer a Question.
+
 **Commit Question**:
 A Question synthesized from a commit's changed content — the default delivery, in contrast to the Bonus Question. Not a second type; the pair names the origin of a Question's events, not two kinds of Question.
 _Avoid_: "commit question" as a second question type

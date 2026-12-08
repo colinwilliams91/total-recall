@@ -1,6 +1,6 @@
 ## Purpose
 
-Bring concepts with a past Hit back once, as their Retention Interval elapses, as an opt-in bonus question on a normal commit event — closing the retention loop without adding a new event source, an interactive review session, or any commit-path work.
+Bring concepts with a past Hit back once, as their Retention Interval elapses, as an opt-in Bonus Question on a normal commit event — closing the retention loop without adding a new event source, an interactive review session, or any commit-path work.
 
 ## Requirements
 
@@ -30,11 +30,11 @@ The system SHALL schedule a concept's resurfacing using the Retention Interval k
 - **WHEN** a question answered at Difficulty Level `easy` records a Hit
 - **THEN** the concept becomes due for resurfacing 3 days later
 
-### Requirement: Bonus offers are served to the shell session only, most-overdue first
-When the shell ask session requests a bonus offer after resolving its commit question, and resurfacing is enabled, and at least one concept is due (current time at or past its next-eligible time), the system SHALL offer the concept with the largest overdue amount, breaking ties by oldest seeding time. At most one bonus offer SHALL be made per ask session. When no concept is due, or resurfacing is disabled, the daemon SHALL report no offer and the session ends as it does today. The MCP Delivery Surface SHALL NOT receive bonus offers — its tool and resource contracts remain unchanged in this change.
+### Requirement: Bonus offers are served to the ask session only, most-overdue first
+When the ask session requests a bonus offer after resolving its Commit Question, and resurfacing is enabled, and at least one concept is due (current time at or past its next-eligible time), the system SHALL offer the concept with the largest overdue amount, breaking ties by oldest seeding time. At most one bonus offer SHALL be made per ask session. When no concept is due, or resurfacing is disabled, the daemon SHALL report no offer and the session ends as it does today. The MCP Delivery Surface SHALL NOT receive bonus offers — its tool and resource contracts remain unchanged in this change.
 
 #### Scenario: A due concept is offered on a commit in another repository
-- **WHEN** a concept seeded from repository A is due and the user commits in repository B, then answers the commit question in the ask session
+- **WHEN** a concept seeded from repository A is due and the user commits in repository B, then answers the Commit Question in the ask session
 - **THEN** the ask session is offered a bonus about that concept (the deliberate exception to Commit Question relevance, framed as a knowledge-retention bonus)
 
 #### Scenario: No concept is due
@@ -72,7 +72,7 @@ When the user explicitly declines an offer, the system SHALL record a decline fo
 - **THEN** the concept exits the loop as declined-out and is never offered again, while remaining distinguishable from concepts that exited by answering
 
 ### Requirement: A renewed correct answer clears prior declines
-When a concept that has recorded declines records a Hit again in a normal commit question, the system SHALL reset its schedule from the new answer (due after the Retention Interval) and clear its decline count — the decline cap punishes continuous disinterest, not one bad week. Concepts that have already exited (answered-out or declined-out) SHALL NOT be resurrected by later Hits (see docs/adr/0006).
+When a concept that has recorded declines records a Hit again in a normal Commit Question, the system SHALL reset its schedule from the new answer (due after the Retention Interval) and clear its decline count — the three-decline exit punishes continuous disinterest, not one bad week. Concepts that have already exited (answered-out or declined-out) SHALL NOT be resurrected by later Hits (see docs/adr/0006).
 
 #### Scenario: Two declines followed by a fresh correct answer
 - **WHEN** a concept has 2 recorded declines and then records a Hit in a Commit Question
@@ -82,8 +82,8 @@ When a concept that has recorded declines records a Hit again in a normal commit
 - **WHEN** a concept has exited the loop (answered-out or declined-out) and records a Hit again in a Commit Question
 - **THEN** it stays exited — no new offer is ever scheduled for it
 
-### Requirement: An accepted bonus question is a fresh synthesis at the current adaptive level
-When the user accepts an offer, the system SHALL synthesize a brand-new question about the due concept — concept-level framing with no commit context, never pretending there was a commit — at the ask session's current adaptive Difficulty Level. The synthesized question SHALL ride the same storage, delivery, and select-and-feedback flow as commit questions, and its recorded events SHALL carry the resurfaced origin marking so downstream statistics can distinguish Bonus Questions from Commit Questions. After the bonus question is resolved (answered or skipped), the concept SHALL exit the loop as answered-out, regardless of whether it Hit or Missed (see docs/adr/0006). A bonus Question resolved as a Miss needs no special handling: it flows into the existing learner-weakness history like any other Miss.
+### Requirement: An accepted Bonus Question is a fresh synthesis at the current adaptive level
+When the user accepts an offer, the system SHALL synthesize a brand-new question about the due concept — concept-level framing with no commit context, never pretending there was a commit — at the ask session's current adaptive Difficulty Level. The synthesized question SHALL ride the same storage, delivery, and select-and-feedback flow as Commit Questions, and its recorded events SHALL carry the resurfaced origin marking so downstream statistics can distinguish Bonus Questions from Commit Questions. After the Bonus Question is resolved (answered or skipped), the concept SHALL exit the loop as answered-out, regardless of whether it Hit or Missed (see docs/adr/0006). A Bonus Question resolved as a Miss needs no special handling: it flows into the existing learner-weakness history like any other Miss.
 
 #### Scenario: Accepted bonus produces a fresh, marked question
 - **WHEN** the user accepts an offer for a concept
@@ -95,7 +95,7 @@ When the user accepts an offer, the system SHALL synthesize a brand-new question
 
 #### Scenario: Bonus answered incorrectly
 - **WHEN** the Bonus Question is resolved as a Miss
-- **THEN** the verdict and feedback render as for any question, the concept exits as answered-out, and the Miss contributes to the learner's weakness history so subsequent commit questions target it
+- **THEN** the verdict and feedback render as for any question, the concept exits as answered-out, and the Miss contributes to the learner's weakness history so subsequent Commit Questions target it
 
 #### Scenario: Session killed after acceptance but before the Bonus Question resolves
 - **WHEN** the user accepts an offer but the session terminates before the Bonus Question resolves (killed, closed terminal, timeout)
