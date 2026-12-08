@@ -9,11 +9,11 @@ Configure user-level AI provider settings (provider, model, API key, base URL) i
 
 After the detection call, `torec init` SHALL proceed with the existing conversation-analysis opt-in prompt and AI provider form, regardless of detection result. The detection warning is informational only and does not change the rest of the `torec init` flow.
 
-#### Scenario: tr on PATH — silent
+#### Scenario: torec on PATH — silent
 - **WHEN** `torec init` is run and `exec.LookPath("torec")` returns no error (Unix) or `Get-Command torec` finds the binary (Windows)
 - **THEN** no PATH-related output is printed; `torec init` proceeds with the conversation-analysis opt-in prompt
 
-#### Scenario: tr not on PATH — warning printed
+#### Scenario: torec not on PATH — warning printed
 - **WHEN** `torec init` is run and `exec.LookPath("torec")` returns a "not in PATH" error (Unix) or `Get-Command torec` returns empty (Windows)
 - **THEN** a shell-specific one-line warning is printed to stderr (see `path-detection-warning` spec for exact format); `torec init` then proceeds with the conversation-analysis opt-in prompt
 
