@@ -21,11 +21,11 @@ The system SHALL support a user-level configuration file at `~/.tr/config.yaml` 
 
 ---
 
-### Requirement: `tr init` creates user-level config with safe defaults
-The system SHALL create `~/.tr/config.yaml` with safe default values when `tr init` is run for the first time.
+### Requirement: `torec init` creates user-level config with safe defaults
+The system SHALL create `~/.tr/config.yaml` with safe default values when `torec init` is run for the first time.
 
 #### Scenario: First-time init generates user config
-- **WHEN** `tr init` is run and `~/.tr/config.yaml` does not yet exist
+- **WHEN** `torec init` is run and `~/.tr/config.yaml` does not yet exist
 - **THEN** the system SHALL create `~/.tr/config.yaml` with the following defaults:
   ```yaml
   privacy:
@@ -42,12 +42,12 @@ The system SHALL create `~/.tr/config.yaml` with safe default values when `tr in
   ```
 
 #### Scenario: Init does not overwrite existing user config
-- **WHEN** `tr init` is run and `~/.tr/config.yaml` already exists
+- **WHEN** `torec init` is run and `~/.tr/config.yaml` already exists
 - **THEN** the system SHALL NOT overwrite the existing user config
 - **THEN** the system SHALL notify the user that user config already exists
 
 #### Scenario: Init prompts user about conversation analysis opt-in
-- **WHEN** `tr init` creates a new `~/.tr/config.yaml`
+- **WHEN** `torec init` creates a new `~/.tr/config.yaml`
 - **THEN** the system SHALL display a plain-language prompt asking whether to enable conversation analysis (default: N)
 - **THEN** the prompt SHALL use simple, earnest language with no legal jargon
 - **THEN** the system SHALL set `privacy.conversation_analysis` according to the user's response
@@ -59,7 +59,7 @@ The system SHALL create `~/.tr/config.yaml` with safe default values when `tr in
 The system SHALL auto-create `~/.tr/config.yaml` with safe defaults if the Core Engine starts and no user config exists, rather than failing hard.
 
 #### Scenario: Daemon starts without user config present
-- **WHEN** `tr serve` is invoked and `~/.tr/config.yaml` does not exist
+- **WHEN** `torec serve` is invoked and `~/.tr/config.yaml` does not exist
 - **THEN** the Core Engine SHALL create `~/.tr/config.yaml` with safe defaults (including `privacy.conversation_analysis: false`)
 - **THEN** the Core Engine SHALL emit a single advisory message informing the user and suggesting they run `torec init`
 - **THEN** the Core Engine SHALL continue starting normally

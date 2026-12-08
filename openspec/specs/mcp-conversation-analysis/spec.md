@@ -4,7 +4,7 @@ Cover the conversation-analysis opt-in: `torec init` prompts the user, the defau
 
 ## Requirements
 
-### Requirement: `tr init` prompts the user about conversation analysis opt-in
+### Requirement: `torec init` prompts the user about conversation analysis opt-in
 The system SHALL present a single plain-language prompt during `torec init` asking whether to enable conversation analysis. The prompt SHALL be simple and earnest, with no legal jargon.
 
 #### Scenario: User opts in during init
