@@ -23,8 +23,6 @@
 
 ***AI can write the code. Total-Recall makes sure you're still learning from it.***
 
-_The cognitive retention layer for AI-assisted engineering. Four seconds per Git event is two letter-grades of skill retention saved._
-
 ## Setup
 
 **Prerequisites:**
