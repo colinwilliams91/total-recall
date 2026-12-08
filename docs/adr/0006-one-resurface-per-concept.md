@@ -33,7 +33,7 @@ the decline cap punishes continuous disinterest, not one bad week, and never
 undoes an exit.
 
 Full design, flows, and the scheduler schema:
-[openspec change](../../openspec/changes/spaced-repetition-resurfacing/design.md).
+[openspec change](../../openspec/changes/archive/2026-12-08-spaced-repetition-resurfacing/design.md).
 
 ## Consequences
 

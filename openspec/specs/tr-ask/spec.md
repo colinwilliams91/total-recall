@@ -59,11 +59,19 @@ When `GET /recall/next` returns a question, `torec ask` SHALL clear the animatio
 
 
 ### Requirement: stateFeedback blocks on evaluation and renders "Evaluating..."
-After a choice keypress, `torec ask` SHALL transition to `stateFeedback` and render `"Evaluating..."` as a static string. It SHALL block until a `feedbackMsg` is received, then transition to `stateDone` and call `tea.Quit`.
+After a choice keypress, `torec ask` SHALL transition to `stateFeedback` and render `"Evaluating..."` as a static string. It SHALL block until a `feedbackMsg` is received, then transition to `stateDone` and call `tea.Quit` — unless a Bonus Offer was served for this session, in which case it SHALL instead continue into the Bonus Offer flow (see the bonus requirements below) before reaching `stateDone`.
 
 #### Scenario: Ctrl+C in stateFeedback - clean exit
 - **WHEN** the developer presses Ctrl+C while in `stateFeedback`
 - **THEN** `torec ask` transitions to `stateDone` and exits; the in-flight HTTP response is discarded
+
+#### Scenario: No Bonus Offer served - session ends after feedback as before
+- **WHEN** feedback resolves and no Bonus Offer was served for the session (none due, disabled, or not requested)
+- **THEN** `torec ask` transitions to `stateDone` and exits exactly as it does without resurfacing
+
+#### Scenario: Bonus Offer served - session continues after feedback
+- **WHEN** feedback resolves and a Bonus Offer was served for the session
+- **THEN** `torec ask` continues into the Bonus Offer flow instead of quitting
 
 
 ### Requirement: Post-alt-screen rendering shows verdict and feedback
@@ -110,3 +118,35 @@ If `--timeout N` seconds elapse without a question received, `torec ask` SHALL d
 #### Scenario: Daemon not running
 - **WHEN** `GET /recall/next` returns a connection error
 - **THEN** `torec ask` sets `am.advisory` to the daemon-unreachable message, exits 0, and prints it after alt-screen closes
+
+
+### Requirement: Bonus Offer is presented after the Commit Question resolves
+When a Bonus Offer has been served (a due concept returned by the daemon), `torec ask` SHALL present an offer to the user after the Commit Question's feedback renders, clearly framed as a Knowledge-Retention Bonus (not a Commit Question). The offer SHALL accept `y` (accept) and `n` (decline). Pressing `q`/`Esc` at the offer, or session termination of any other kind (Ctrl+C, timeout, closed terminal window), SHALL end the session without recording a decline and without posting anything — the daemon's serve-time defer already stands.
+
+#### Scenario: User accepts with y
+- **WHEN** the user presses `y` at the Bonus Offer
+- **THEN** the session proceeds to fetch and render the Bonus Question
+
+#### Scenario: User declines with n
+- **WHEN** the user presses `n` at the Bonus Offer
+- **THEN** the session posts the decline to the daemon, the concept's decline count increments, and the session ends
+
+#### Scenario: Session killed at the offer
+- **WHEN** the session terminates while the offer is displayed without an explicit `y` or `n`
+- **THEN** nothing is posted, no decline is recorded, and the concept remains eligible after its serve-time defer
+
+
+### Requirement: The Bonus Question renders and resolves like a Commit Question
+After acceptance, `torec ask` SHALL fetch the freshly synthesized Bonus Question and render it with the existing question interaction (numbered choices, Enter to skip, q/Esc silent exit), then render the verdict and feedback through the existing feedback flow. The Bonus Question's selection or skip SHALL be recorded through the same endpoint as Commit Questions.
+
+#### Scenario: Bonus Question answered
+- **WHEN** the user selects a choice on the rendered Bonus Question
+- **THEN** the selection is recorded via the same POST as Commit Questions, the verdict and feedback render, and afterwards the session ends
+
+#### Scenario: Bonus Question skipped
+- **WHEN** the user presses Enter on the Bonus Question
+- **THEN** the skip is recorded like any skip, the acknowledgement renders, and afterwards the session ends
+
+#### Scenario: Bonus fetch fails after acceptance
+- **WHEN** the user accepts but the Bonus Question cannot be fetched (synthesis or daemon error)
+- **THEN** the session ends without rendering a question and without recording a decline — the concept's serve-time defer stands

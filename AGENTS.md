@@ -46,6 +46,7 @@ Run order: `go build ./... && go vet ./... && go test ./...`
 - **Conventional commits**
 - **Prompt assets** live under `assets/prompts/` — loaded by the `assets` package at Engine init via `//go:embed` with a runtime override at `<data-dir>/prompts/<name>.md` (`$TR_HOME` when set, else `~/.tr`; edit markdown + restart daemon to tune; no recompile). The shipped asset is the question-generation policy; `torec asset show|reset|sync` (no-arg forms target that sole asset) and the `prompt assets:` section of `torec config show` make overrides observable; stale overrides warn at daemon startup (`prompt-asset.drift-warning-days`, default 90)
 - **OpenSpec**: repo uses spec-driven development. Specs: `openspec/specs/`. Changes: `openspec/changes/`. Config: `openspec/config.yaml`
+- **Go-to-market plan**: the launch milestone, Waves A–C (install & lifecycle / retention loop / launch assets), branch model (`10-opsx-*`), and definition of market-ready live in [GTM.md](GTM.md) at the repo root — consult it before starting workstreams; individual openspec changes hang off its workstreams
 - **Hooks**: shell scripts in `hooks/` come in `.sh` + `.bat` pairs. The managed installer writes to `.git/hooks/` at `torec repo` time
 - **Keep adapters thin**: Core Go Engine is authoritative; hooks, MCP, and presentation are thin clients
 - **Don't include** return types or examples in docstrings/comments because it can drift on implementation changes. The code should be self-documenting to an extent. Docstrings should focus on the "why" and "what" rather than the "how".
