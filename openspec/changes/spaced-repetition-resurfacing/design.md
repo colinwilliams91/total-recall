@@ -46,7 +46,7 @@ proposal.md — Why):
 On `y`, the daemon synthesizes a new question about the due concept: no diff
 snippet, concept-level framing, difficulty = the session's current adaptive
 `Resolution.Difficulty` (the same value that shaped the commit question). A
-resurfaced concept is passed to synthesis the way `FocusConcepts` already is.
+due concept is passed to synthesis the way `FocusConcepts` already is.
 
 *Alternative considered — re-serving the stored question:* rejected. It would
 introduce the first-ever re-served row (new delivery mode), test recognition
@@ -127,7 +127,7 @@ is a recorded bet: see docs/adr/0006.
 
 ### D6 — One bonus per session, most-overdue wins
 
-`GET /recall/bonus` selects the eligible concept with the largest
+`GET /recall/bonus` selects the due concept with the largest
 `now − next_eligible_after` overage. Ties broken by `seeded_at` ascending
 (oldest first). No batching.
 

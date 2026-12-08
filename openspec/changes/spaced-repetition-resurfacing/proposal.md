@@ -41,7 +41,7 @@ the v1.0.0 launch (GTM.md, Wave B) because it is the feature that turns
   is tracked in issue #68 (auto-accept exploration, deliberately deferred).
 - **Config kill-switch** — `recall.resurfacing: true|false` (default true).
 - **Policy asset extension** — the question-generation policy gains a
-  "resurfaced concept" framing: no commit context, ask about durable
+  "Due Concepts" framing: no commit context, ask about durable
   understanding, never pretend there was a commit.
 - **Provenance** — bonus questions and their events carry their origin
   in the event payload so `torec stats` (Wave B, `10-opsx-e`) can separate
@@ -78,7 +78,7 @@ demand inside the ask session only after `y`. Nothing new runs at commit time.
 - **Code**: `internal/cache/store.go` (new scheduler table + accessors;
   additive `CREATE TABLE IF NOT EXISTS` — no `memory.db` reset needed, see
   the design's Migration Plan), `internal/recall/engine.go`
-  (resurfaced-concept synthesis path reusing `FocusConcepts` + current
+  (Bonus Question synthesis path reusing `FocusConcepts` + current
   adaptive level), `internal/engine` (new `/recall/bonus` routes),
   `cmd/torec/ask.go` (offer + bonus states), `internal/config`
   (`recall.resurfacing`), `assets/prompts/question-generation-policy.md`
