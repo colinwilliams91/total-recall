@@ -1,3 +1,7 @@
+## Purpose
+
+Specify how Concepts are extracted from a commit: asynchronously from the staged diff carried in the hook payload, never blocking the hook response, with input truncation, graceful degradation on extraction failure, and a JSON-array prompt contract.
+
 ## Requirements
 
 ### Requirement: Concept extraction runs asynchronously, never blocking the hook response
