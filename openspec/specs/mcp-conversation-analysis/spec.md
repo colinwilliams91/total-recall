@@ -1,6 +1,6 @@
 ## Purpose
 
-Cover the conversation-analysis opt-in: `tr init` prompts the user, the default is off, code-context correlation is unaffected by the flag, and raw conversation text is never persisted.
+Cover the conversation-analysis opt-in: `torec init` prompts the user, the default is off, code-context correlation is unaffected by the flag, and raw conversation text is never persisted.
 
 ## Requirements
 

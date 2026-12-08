@@ -1,6 +1,6 @@
 ## Purpose
 
-Establish the user-level config tier: a config file at the well-known `~/.tr/config.yaml` path with safe defaults, created by `tr init` and auto-created when init is bypassed, with AI credentials living at user level only.
+Establish the user-level config tier: a config file at the well-known `~/.tr/config.yaml` path with safe defaults, created by `torec init` and auto-created when init is bypassed, with AI credentials living at user level only.
 
 ## Requirements
 
