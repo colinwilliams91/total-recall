@@ -30,30 +30,30 @@ The system SHALL schedule a concept's resurfacing using the Retention Interval k
 - **WHEN** a question answered at Difficulty Level `easy` records a Hit
 - **THEN** the concept becomes due for resurfacing 3 days later
 
-### Requirement: Bonus offers are served to the ask session only, most-overdue first
-When the ask session requests a bonus offer after resolving its Commit Question, and resurfacing is enabled, and at least one concept is due (current time at or past its next-eligible time), the system SHALL offer the concept with the largest overdue amount, breaking ties by oldest seeding time. At most one bonus offer SHALL be made per ask session. When no concept is due, or resurfacing is disabled, the daemon SHALL report no offer and the session ends as it does today. The MCP Delivery Surface SHALL NOT receive bonus offers — its tool and resource contracts remain unchanged in this change.
+### Requirement: Bonus Offers are served to the ask session only, most-overdue first
+When the ask session requests a Bonus Offer after resolving its Commit Question, and resurfacing is enabled, and at least one concept is due (current time at or past its next-eligible time), the system SHALL offer the concept with the largest overdue amount, breaking ties by oldest seeding time. At most one Bonus Offer SHALL be made per ask session. When no concept is due, or resurfacing is disabled, the daemon SHALL report no offer and the session ends as it does today. The MCP Delivery Surface SHALL NOT receive Bonus Offers — its tool and resource contracts remain unchanged in this change.
 
 #### Scenario: A due concept is offered on a commit in another repository
 - **WHEN** a concept seeded from repository A is due and the user commits in repository B, then answers the Commit Question in the ask session
-- **THEN** the ask session is offered a bonus about that concept (the deliberate exception to Commit Question relevance, framed as a knowledge-retention bonus)
+- **THEN** the ask session is offered a bonus about that concept (the deliberate exception to Commit Question relevance, framed as a Knowledge-Retention Bonus)
 
 #### Scenario: No concept is due
-- **WHEN** the ask session requests a bonus offer and no eligible concept is due
+- **WHEN** the ask session requests a Bonus Offer and no eligible concept is due
 - **THEN** the daemon reports no offer and the session ends exactly as it does without resurfacing
 
 #### Scenario: Resurfacing is disabled
 - **WHEN** `recall.resurfacing` is configured to `false`
-- **THEN** no bonus offer is ever served and no resurfacing eligibility is written or read
+- **THEN** no Bonus Offer is ever served and no resurfacing eligibility is written or read
 
 #### Scenario: MCP agent asks for the next question while a concept is due
 - **WHEN** an MCP client calls `recall_next` while a concept is due for resurfacing
-- **THEN** the MCP response is unchanged by this capability — no bonus offer, no question carrying the resurfaced origin, no new fields
+- **THEN** the MCP response is unchanged by this capability — no Bonus Offer, no question carrying the resurfaced origin, no new fields
 
 ### Requirement: Serving an offer defers the concept by one day
-When the daemon serves a bonus offer for a concept, it SHALL immediately push the concept's next-eligible time to one day later. This defer applies regardless of what the user does with the offer, so a session that terminates at the offer is a silent defer: no decline is recorded and no offer is re-served before the deferred time.
+When the daemon serves a Bonus Offer for a concept, it SHALL immediately push the concept's next-eligible time to one day later. This defer applies regardless of what the user does with the offer, so a session that terminates at the offer is a silent defer: no decline is recorded and no offer is re-served before the deferred time.
 
 #### Scenario: Session is killed at the offer
-- **WHEN** the ask session terminates while the bonus offer is displayed (Ctrl+C, timeout, closed terminal window) without an explicit accept or decline
+- **WHEN** the ask session terminates while the Bonus Offer is displayed (Ctrl+C, timeout, closed terminal window) without an explicit accept or decline
 - **THEN** no decline is recorded for the concept and the concept comes due again one day after the offer was served
 
 #### Scenario: Offer is accepted

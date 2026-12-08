@@ -88,6 +88,9 @@ An Eligible concept whose Retention Interval has elapsed — the state a Bonus O
 **Bonus Offer**:
 The opt-in prompt the ask session makes for one due concept — most-overdue first — after the Commit Question is resolved. Serving it defers the concept one day regardless of the reply; an explicit decline counts toward the three-decline exit.
 
+**Serve-time Defer**:
+The one-day defer applied the moment a Bonus Offer is served — regardless of the reply, so killed and declined sessions defer too. An accepted offer supersedes it only by resolving the Bonus Question; an unresolved accept leaves the defer standing.
+
 **Decline**:
 The explicit `n` on a Bonus Offer: count-only toward the three-decline exit — the serve-time defer already stands. Distinct from a Skip, which declines to answer a Question.
 

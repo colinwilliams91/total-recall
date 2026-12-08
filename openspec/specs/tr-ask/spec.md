@@ -59,19 +59,19 @@ When `GET /recall/next` returns a question, `torec ask` SHALL clear the animatio
 
 
 ### Requirement: stateFeedback blocks on evaluation and renders "Evaluating..."
-After a choice keypress, `torec ask` SHALL transition to `stateFeedback` and render `"Evaluating..."` as a static string. It SHALL block until a `feedbackMsg` is received, then transition to `stateDone` and call `tea.Quit` — unless a bonus offer was served for this session, in which case it SHALL instead continue into the bonus offer flow (see the bonus requirements below) before reaching `stateDone`.
+After a choice keypress, `torec ask` SHALL transition to `stateFeedback` and render `"Evaluating..."` as a static string. It SHALL block until a `feedbackMsg` is received, then transition to `stateDone` and call `tea.Quit` — unless a Bonus Offer was served for this session, in which case it SHALL instead continue into the Bonus Offer flow (see the bonus requirements below) before reaching `stateDone`.
 
 #### Scenario: Ctrl+C in stateFeedback - clean exit
 - **WHEN** the developer presses Ctrl+C while in `stateFeedback`
 - **THEN** `torec ask` transitions to `stateDone` and exits; the in-flight HTTP response is discarded
 
-#### Scenario: No bonus offer served - session ends after feedback as before
-- **WHEN** feedback resolves and no bonus offer was served for the session (none due, disabled, or not requested)
+#### Scenario: No Bonus Offer served - session ends after feedback as before
+- **WHEN** feedback resolves and no Bonus Offer was served for the session (none due, disabled, or not requested)
 - **THEN** `torec ask` transitions to `stateDone` and exits exactly as it does without resurfacing
 
-#### Scenario: Bonus offer served - session continues after feedback
-- **WHEN** feedback resolves and a bonus offer was served for the session
-- **THEN** `torec ask` continues into the bonus offer flow instead of quitting
+#### Scenario: Bonus Offer served - session continues after feedback
+- **WHEN** feedback resolves and a Bonus Offer was served for the session
+- **THEN** `torec ask` continues into the Bonus Offer flow instead of quitting
 
 
 ### Requirement: Post-alt-screen rendering shows verdict and feedback
@@ -120,15 +120,15 @@ If `--timeout N` seconds elapse without a question received, `torec ask` SHALL d
 - **THEN** `torec ask` sets `am.advisory` to the daemon-unreachable message, exits 0, and prints it after alt-screen closes
 
 
-### Requirement: Bonus offer is presented after the Commit Question resolves
-When a bonus offer has been served (a due concept returned by the daemon), `torec ask` SHALL present an offer to the user after the Commit Question's feedback renders, clearly framed as a knowledge-retention bonus (not a Commit Question). The offer SHALL accept `y` (accept) and `n` (decline). Pressing `q`/`Esc` at the offer, or session termination of any other kind (Ctrl+C, timeout, closed terminal window), SHALL end the session without recording a decline and without posting anything — the daemon's serve-time defer already stands.
+### Requirement: Bonus Offer is presented after the Commit Question resolves
+When a Bonus Offer has been served (a due concept returned by the daemon), `torec ask` SHALL present an offer to the user after the Commit Question's feedback renders, clearly framed as a Knowledge-Retention Bonus (not a Commit Question). The offer SHALL accept `y` (accept) and `n` (decline). Pressing `q`/`Esc` at the offer, or session termination of any other kind (Ctrl+C, timeout, closed terminal window), SHALL end the session without recording a decline and without posting anything — the daemon's serve-time defer already stands.
 
 #### Scenario: User accepts with y
-- **WHEN** the user presses `y` at the bonus offer
+- **WHEN** the user presses `y` at the Bonus Offer
 - **THEN** the session proceeds to fetch and render the Bonus Question
 
 #### Scenario: User declines with n
-- **WHEN** the user presses `n` at the bonus offer
+- **WHEN** the user presses `n` at the Bonus Offer
 - **THEN** the session posts the decline to the daemon, the concept's decline count increments, and the session ends
 
 #### Scenario: Session killed at the offer
