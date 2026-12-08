@@ -96,6 +96,10 @@ _Avoid_: "commit question" as a second question type
 The fresh question synthesized about a due concept when a Bonus Offer is accepted — concept-level framing with no commit context, delivered through the normal question flow. One term: "resurfaced" is this question's origin marking, not a second question type.
 _Avoid_: "resurfaced question" as a separate term
 
+**Knowledge-Retention Bonus**:
+The user-facing framing for a Bonus Offer and its Bonus Question — how the ask session presents the pair to the user. One framing phrase, not a third term: engine-side language still says Bonus Offer and Bonus Question.
+_Avoid_: "retention question" as a name for the Bonus Question
+
 **Exit**:
 A concept leaves the resurfacing loop permanently, as answered-out (its Bonus Question was resolved, answered or skipped) or declined-out (three declines). Exited concepts are never resurrected by later Hits.
 
