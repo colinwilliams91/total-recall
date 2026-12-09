@@ -46,9 +46,9 @@ next login. Check it with `systemctl --user status torec`.
 
 ### Uninstall
 
-Six layers can exist — binary, user config, user cache, repo config, git
-hooks, autostart entry. Remove each independently; user config and user cache
-both live under `~/.tr`:
+Seven layers can exist — binary, user config, user cache, repo config, git
+hooks, daemon (a process, stopped with `torec stop`), autostart entry. Remove
+each independently; user config and user cache both live under `~/.tr`:
 
 ```sh
 torec stop                          # stop the daemon (if running)
@@ -59,6 +59,7 @@ systemctl --user daemon-reload
 cd <each repo using torec>
 git rm .tr.yaml 2>/dev/null         # repo config (keep or remove, your call)
 rm -f .git/hooks/pre-commit .git/hooks/commit-msg .git/hooks/pre-push .git/hooks/post-commit
+rm -f .git/hooks/pre-commit.bat .git/hooks/commit-msg.bat .git/hooks/pre-push.bat  # .bat twins for environments invoking hooks outside Git Bash
 rm -f ~/.local/bin/torec            # or: go remove-style, delete from $GOPATH/bin
 
 rm -rf ~/.tr                        # user config + user cache

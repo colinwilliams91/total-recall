@@ -1,6 +1,6 @@
 # Install & Layer Architecture
 
-Total Recall is a single Go binary distributed via `go install` (or release archives). Its runtime state is split across six independently-managed layers. Understanding these layers — and where they do and do not couple — is essential for installation, testing, worktree support, and reasoning about hook behavior.
+Total Recall is a single Go binary distributed via `go install` (or release archives). Its runtime state is split across seven independently-managed layers. Understanding these layers — and where they do and do not couple — is essential for installation, testing, worktree support, and reasoning about hook behavior.
 
 ---
 
