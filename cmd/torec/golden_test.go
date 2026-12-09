@@ -93,3 +93,9 @@ func TestGoldenAskOfferView(t *testing.T) {
 	view := m.View()
 	requireEqualGolden(t, []byte(view))
 }
+
+func TestGoldenStatsZeroStateView(t *testing.T) {
+	var buf bytes.Buffer
+	renderStatsZero(&buf, plainTheme())
+	requireEqualGolden(t, buf.Bytes())
+}

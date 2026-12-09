@@ -81,11 +81,12 @@ streaks and windows (cheap at any realistic volume).
 ### D4 — Placeholder palette in one file
 
 A small `cmd/torec/theme.go` defines named roles (`accent`, `good`, `miss`,
-`muted`, `header`) holding throwaway ANSI values, plus a `plain` fallback
-selected when stdout is not a TTY or `NO_COLOR` is set (checked in that
-order). All stats rendering goes through the roles — never raw escapes — so
-the future UX kit replaces one file. No theming engine, no config keys: the
-placeholder values are explicitly *not* the brand.
+`muted`, `header`) holding ANSI values, plus a `plain` fallback selected when
+stdout is not a TTY or `NO_COLOR` is set (checked in that order). All stats
+rendering goes through the roles — never raw escapes — so the future UX kit
+replaces one file. No theming engine, no config keys: the palette values are
+seeded from design-kit v1 (truecolor), which keeps the file the single swap
+point for the branding kit.
 
 ### D5 — Output layout
 
@@ -119,6 +120,13 @@ theme roles -> plain stdout -> exit 0
   lose at most the un-checkpointed tail (SQLite checkpoints on clean close;
   the daemon drains and closes gracefully). Acceptable for a local cache;
   noted in MIGRATION.md.
+- [The read-only stats connection leaves an empty `-wal`/`-shm` pair behind]
+  → unavoidable for any read-only reader of a WAL database (the reader
+  opens the shared-memory index). The files carry no data (the `-wal` is
+  zero bytes — the main file stays byte-identical, which is what the spec's
+  hash scenario pins), are recreated by every connection, and are never
+  deleted by the stats path: a concurrent daemon may own them. Stats state
+  (rows, events, schema, materialized snapshots) stays absent.
 - [Day-boundary semantics surprise someone in another timezone] → local
   midnight, documented in the design and visible in the spec scenario;
   travel-induced streak breaks are honest ones.

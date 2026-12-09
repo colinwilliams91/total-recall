@@ -45,6 +45,7 @@ func main() {
 		configCmd(),
 		statusCmd(),
 		askCmd(),
+		statsCmd(),
 		assetCmd(),
 		aliasCmd(),
 	)

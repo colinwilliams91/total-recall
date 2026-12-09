@@ -8,12 +8,12 @@
 
 ## 2. Presentation
 
-- [ ] 2.1 Create `cmd/torec/theme.go` with the placeholder palette (named roles accent/good/miss/muted/header, throwaway ANSI values) and degradation rules (non-TTY or `NO_COLOR` → plain) — verify with model-isolation tests: colored under TTY, escape-free when piped or `NO_COLOR` set
-- [ ] 2.2 Implement the `torec stats` command wiring (Cobra command, opens the store read-only, renders the D5 layout: Streak line, Answered block with windows + origin split, Concepts line, Retention line) — verify with `bytes.Buffer` rendering tests pinning section copy and values against seeded stores
+- [x] 2.1 Create `cmd/torec/theme.go` with the placeholder palette (named roles accent/good/miss/muted/header, throwaway ANSI values) and degradation rules (non-TTY or `NO_COLOR` → plain) — verify with model-isolation tests: colored under TTY, escape-free when piped or `NO_COLOR` set
+- [x] 2.2 Implement the `torec stats` command wiring (Cobra command, opens the store read-only, renders the D5 layout: Streak line, Answered block with windows + origin split, Concepts line, Retention line) — verify with `bytes.Buffer` rendering tests pinning section copy and values against seeded stores
 
 ## 3. Edge states
 
-- [ ] 3.1 Implement and verify the zero state: empty history renders the friendly first-day view and exits 0 (model-isolation + golden file per the repo's golden workflow if the view warrants one)
+- [x] 3.1 Implement and verify the zero state: empty history renders the friendly first-day view and exits 0 (model-isolation + golden file per the repo's golden workflow if the view warrants one)
 - [ ] 3.2 Verify the read-only guarantee end to end: hash a seeded `memory.db`, run `torec stats`, re-hash — byte-identical (spec's "leaves no trace" scenario)
 
 ## 4. End-to-end validation
