@@ -225,8 +225,16 @@ func (s *Store) SetResurfacingEnabled(enabled bool) {
 // without this the REFERENCES clauses on concepts.slug, concept_aliases.target,
 // and question_concepts would be inert documentation; the DSN pragma turns
 // enforcement on at connect time, including inside pooled reconnects.
+//
+// journal_mode(WAL) moves writes to a -wal side file and lets readers work
+// concurrently with a writer (a background checkpoint merges the log back) —
+// the setting persists in the DB file header after first enable, so existing
+// memory.db files convert on their next open with no data migration. This is
+// what lets the stats path (and any future local introspection) read while
+// the daemon writes; the daemon's exactly-once dequeue semantics ride
+// SetMaxOpenConns(1), not the journal mode, and are untouched.
 func memoryDSN(path string) string {
-	return path + "?_pragma=foreign_keys(1)"
+	return path + "?_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)"
 }
 
 // Open opens (or creates) the memory store at $TR_HOME/memory.db, or

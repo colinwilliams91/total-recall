@@ -2436,3 +2436,92 @@ func TestLastAnsweredDifficulty(t *testing.T) {
 		t.Fatalf("expected the answered easy level to survive a skip, got %q", level)
 	}
 }
+
+// ── WAL journal mode (tr-stats store foundation) ─────────────────────────────
+
+// TestOpenConvertsExistingDBToWAL is the 1.1 verification: a pre-WAL
+// memory.db with legacy rows opens, converts, and keeps every row. The
+// journal mode is persisted in the DB file header, so the test first forces
+// the seeded file back to rollback journal (a real pre-WAL state — the WAL
+// pragma's absence alone is not enough, the mode persists from the seeding
+// open), then reopens through the store and asserts the data survived AND
+// the mode is WAL.
+func TestOpenConvertsExistingDBToWAL(t *testing.T) {
+	s := setupCache(t)
+	ctx := context.Background()
+
+	if err := s.Save(ctx, "/repo/test", "main", []cache.Fingerprint{
+		{Concept: "exponential-backoff", Slug: "exponential_backoff", Source: "code", Weight: 1.0},
+	}); err != nil {
+		t.Fatalf("seed Save: %v", err)
+	}
+	if err := s.SaveQuestion(ctx, "/repo/test", "main", "legacy question",
+		buildChoices([]string{"a", "b"}, 0), "", nil); err != nil {
+		t.Fatalf("seed SaveQuestion: %v", err)
+	}
+	if err := s.Close(); err != nil {
+		t.Fatalf("close after seed: %v", err)
+	}
+
+	dbPath := rawDBPath(t)
+
+	// Force the file back to a genuine pre-WAL state.
+	pre, err := sql.Open("sqlite", dbPath)
+	if err != nil {
+		t.Fatalf("open pre-WAL handle: %v", err)
+	}
+	var mode string
+	if err := pre.QueryRow(`PRAGMA journal_mode`).Scan(&mode); err != nil {
+		t.Fatalf("read journal mode: %v", err)
+	}
+	if mode != "wal" {
+		t.Fatalf("expected seeded file already in wal mode, got %q", mode)
+	}
+	if _, err := pre.Exec(`PRAGMA journal_mode=DELETE`); err != nil {
+		t.Fatalf("forcing rollback journal: %v", err)
+	}
+	if err := pre.QueryRow(`PRAGMA journal_mode`).Scan(&mode); err != nil {
+		t.Fatalf("read journal mode after force: %v", err)
+	}
+	if mode != "delete" {
+		t.Fatalf("expected pre-WAL file in delete mode, got %q", mode)
+	}
+	if err := pre.Close(); err != nil {
+		t.Fatalf("close pre-WAL handle: %v", err)
+	}
+
+	// Reopen through the store: conversion happens at open, nothing lost.
+	reopened, err := cache.Open()
+	if err != nil {
+		t.Fatalf("reopen store: %v", err)
+	}
+	defer reopened.Close()
+
+	recent, err := reopened.Recent(ctx, "/repo/test", "main", 10)
+	if err != nil {
+		t.Fatalf("Recent after conversion: %v", err)
+	}
+	if len(recent) != 1 || recent[0].Slug != "exponential_backoff" {
+		t.Fatalf("expected seeded sighting to survive conversion, got %+v", recent)
+	}
+	depth, err := reopened.QueueDepth(ctx, "/repo/test", "main")
+	if err != nil {
+		t.Fatalf("QueueDepth after conversion: %v", err)
+	}
+	if depth != 1 {
+		t.Fatalf("expected seeded question to survive conversion, got depth %d", depth)
+	}
+
+	// And the file header now says WAL.
+	verify, err := sql.Open("sqlite", dbPath)
+	if err != nil {
+		t.Fatalf("open verify handle: %v", err)
+	}
+	defer verify.Close()
+	if err := verify.QueryRow(`PRAGMA journal_mode`).Scan(&mode); err != nil {
+		t.Fatalf("read journal mode after reopen: %v", err)
+	}
+	if mode != "wal" {
+		t.Fatalf("expected journal mode wal after reopen, got %q", mode)
+	}
+}
