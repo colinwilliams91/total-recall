@@ -10,12 +10,12 @@ import (
 	"time"
 )
 
-// StatsSnapshot indexes the three fixed accuracy windows: last 7 days,
+// Window indexes for the three fixed accuracy windows: last 7 days,
 // last 30 days, all time.
 const (
-	window7Days = iota
-	window30Days
-	windowAllTime
+	Window7Days = iota
+	Window30Days
+	WindowAllTime
 	windowCount
 )
 
@@ -37,15 +37,15 @@ type StatsSnapshot struct {
 // gate. A history with answers but no active streak still renders the full
 // view; only a completely unanswered history renders the first-day view.
 func (s StatsSnapshot) HasHistory() bool {
-	return s.Answered.Windows[windowAllTime].Answered() > 0
+	return s.Answered.Windows[WindowAllTime].Answered() > 0
 }
 
 // AnsweredAccuracy is the Hit/answered accuracy over the three fixed windows,
 // each split by the question's queued-event origin marker (resurfaced →
 // Bonus Question, blank → Commit Question).
 type AnsweredAccuracy struct {
-	// Windows is indexed by the window constants: [window7Days],
-	// [window30Days], [windowAllTime].
+	// Windows is indexed by the window constants: [Window7Days],
+	// [Window30Days], [WindowAllTime].
 	Windows [windowCount]AccuracyWindow
 }
 
@@ -179,7 +179,7 @@ WHERE q.status = 'answered'`)
 		repos[repo] = true
 
 		origin := parseQueuedEventPayload(payload).Origin
-		w := &snap.Answered.Windows[windowAllTime]
+		w := &snap.Answered.Windows[WindowAllTime]
 		switch {
 		case origin == ResurfacedOrigin:
 			w.BonusAnswered++
@@ -198,7 +198,7 @@ WHERE q.status = 'answered'`)
 		}
 
 		if t.After(cutoff7) {
-			w7 := &snap.Answered.Windows[window7Days]
+			w7 := &snap.Answered.Windows[Window7Days]
 			if origin == ResurfacedOrigin {
 				w7.BonusAnswered++
 				if correct != 0 {
@@ -212,7 +212,7 @@ WHERE q.status = 'answered'`)
 			}
 		}
 		if t.After(cutoff30) {
-			w30 := &snap.Answered.Windows[window30Days]
+			w30 := &snap.Answered.Windows[Window30Days]
 			if origin == ResurfacedOrigin {
 				w30.BonusAnswered++
 				if correct != 0 {
