@@ -61,6 +61,8 @@ Run `torec --help` for the full command and flag reference.
 
 Without Go: download the release archive from GitHub Releases, extract, place `torec` (or `torec.exe`) on PATH manually. Same downstream flow.
 
+> **Platform install & uninstall guide** — Homebrew cask / Scoop / Linux archive steps, daemon autostart entries, and full uninstall per layer: **[docs/INSTALL.md](docs/INSTALL.md)**
+
 ## Configuration
 
 Total-Recall uses two config files with clear separation of concerns:
