@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"database/sql"
 	"encoding/json"
 	"fmt"
@@ -2796,5 +2797,202 @@ func TestResurfacingHeadlessDeclineLoop(t *testing.T) {
 	defer final.Body.Close()
 	if final.StatusCode != http.StatusNoContent {
 		t.Fatalf("expected 204 after declined-out, got %d", final.StatusCode)
+	}
+}
+
+// ── tr-stats: WAL concurrency + headless e2e ─────────────────────────────────
+
+// TestStatsReadOnlyReaderDuringWriteTransaction is the WAL proof (spec: the
+// store's journal mode permits a concurrent reader). A daemon-side writer
+// holds a write transaction mid-flight while the CLI's read-only stats
+// connection reads — both succeed simultaneously, no lock error. The writer
+// rides a second raw read-write handle on the same file: at the SQLite level
+// that is exactly the daemon's writer mid-transaction (its pool's single
+// connection is already open in WAL mode), just without re-deriving the
+// unexported pool handle.
+func TestStatsReadOnlyReaderDuringWriteTransaction(t *testing.T) {
+	t.Setenv("TR_HOME", t.TempDir())
+	ctx := context.Background()
+
+	writer, err := cache.Open()
+	if err != nil {
+		t.Fatalf("open daemon-side store: %v", err)
+	}
+	defer writer.Close()
+
+	seedAnswered(t, writer, "/repo/test", "main", "wal concurrency question", true,
+		[]cache.ConceptRef{{Slug: "wal_concurrency", Weight: 0.9}}, "", time.Now())
+
+	// Writer mid-transaction: one real write held open, uncommitted.
+	wTx, err := openRawDB(t).BeginTx(ctx, nil)
+	if err != nil {
+		t.Fatalf("begin writer transaction: %v", err)
+	}
+	defer func() { _ = wTx.Rollback() }()
+	if _, err := wTx.ExecContext(ctx,
+		`UPDATE questions SET feedback = 'mid-pipeline write'`); err != nil {
+		t.Fatalf("writer mid-transaction write: %v", err)
+	}
+
+	// The CLI stats path reads concurrently: must succeed with the correct
+	// numbers despite the uncommitted writer.
+	reader, err := cache.OpenReadOnly()
+	if err != nil {
+		t.Fatalf("open read-only store: %v", err)
+	}
+	defer reader.Close()
+	snap, err := reader.StatsSnapshot(ctx, time.Now())
+	if err != nil {
+		t.Fatalf("StatsSnapshot during writer transaction: %v", err)
+	}
+	if got := snap.Answered.Windows[cache.WindowAllTime]; got.CommitAnswered != 1 || got.CommitHit != 1 {
+		t.Fatalf("expected 1/1 answered through the concurrent reader, got %+v", got)
+	}
+
+	// The writer still commits after the read.
+	if err := wTx.Commit(); err != nil {
+		t.Fatalf("writer commit after concurrent read: %v", err)
+	}
+}
+
+// TestStatsDaemonUpThenDownIdenticalOutput is the 4.1 headless e2e: a commit
+// is driven through the daemon pipeline to an answered question, `torec
+// stats` runs against the same DB while the daemon is still up and
+// mid-pipeline (correct numbers, no lock errors), then the daemon is stopped
+// and the identical output renders without it.
+func TestStatsDaemonUpThenDownIdenticalOutput(t *testing.T) {
+	t.Setenv("NO_COLOR", "1") // pin plain output for byte comparison
+
+	provider := &scriptedProvider{responses: []string{
+		`[{"concept":"stats-demo","slug":"stats_demo","source":"code","weight":0.9}]`,
+		`{"question":"What does the stats view show?","choices":["Retention loop","Nothing"],"correct_index":0}`,
+	}}
+	srv, store, baseURL := startTestDaemonWithPipeline(t, provider, func(s *cache.Store) *recall.Engine {
+		userCfg := config.DefaultUserConfig()
+		return recall.New(provider, s, &userCfg.Recall)
+	})
+
+	// Drive a commit through the hook pipeline.
+	resp := mustPOST(t, baseURL, "/hooks/pre-commit", []byte(hookBody("/repo/test", "+ func statsDemo() {}")))
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode != http.StatusAccepted {
+		t.Fatalf("expected 202, got %d", resp.StatusCode)
+	}
+	waitForUndeliveredQuestion(t, store, "/repo/test")
+
+	// The daemon stays up (and its pool busy) while the question is
+	// delivered and answered through the recall HTTP contract.
+	claim := mustGET(t, baseURL, "/recall/next?repo=/repo/test&branch=main")
+	var q struct {
+		ID int64 `json:"id"`
+	}
+	if err := json.NewDecoder(claim.Body).Decode(&q); err != nil {
+		t.Fatalf("decode next: %v", err)
+	}
+	claim.Body.Close()
+
+	// The synthesis contract shuffles choices before delivery, so the
+	// correct index is read from the store (the delivery response withholds
+	// the correctness key by design).
+	stored, err := store.GetQuestion(context.Background(), q.ID)
+	if err != nil {
+		t.Fatalf("GetQuestion: %v", err)
+	}
+	if stored.CorrectIndex < 0 {
+		t.Fatalf("expected a correct choice, got CorrectIndex %d", stored.CorrectIndex)
+	}
+	answer := mustPOST(t, baseURL, "/recall/select",
+		[]byte(fmt.Sprintf(`{"id":%d,"selected_index":%d}`, q.ID, stored.CorrectIndex)))
+	defer func() { _ = answer.Body.Close() }()
+	if answer.StatusCode != http.StatusOK {
+		t.Fatalf("expected 200 on answer, got %d", answer.StatusCode)
+	}
+
+	// Stats while the daemon is still running.
+	withDaemon := new(bytes.Buffer)
+	if err := runStats(withDaemon); err != nil {
+		t.Fatalf("runStats with daemon up: %v", err)
+	}
+
+	out := withDaemon.String()
+	for _, want := range []string{"1 day", "Answered", "1/1", "Concepts:", "1 covered"} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("expected stats output (daemon up) to contain %q, got:\n%s", want, out)
+		}
+	}
+
+	// Stop the daemon, then confirm the identical output without it.
+	srv.Shutdown(context.Background())
+	_ = store
+
+	withoutDaemon := new(bytes.Buffer)
+	if err := runStats(withoutDaemon); err != nil {
+		t.Fatalf("runStats with daemon down: %v", err)
+	}
+	if withoutDaemon.String() != out {
+		t.Fatalf("stats output differs after daemon shutdown:\nup:\n%s\ndown:\n%s", out, withoutDaemon.String())
+	}
+}
+
+// TestStatsLeavesStoreByteIdentical is the 3.2 verification (spec: stats
+// leaves the store byte-identical): a seeded memory.db hashed before and
+// after a `torec stats` run is unchanged — statistics are pure reads, and
+// the read-only connection leaves no -wal/-shm residue either.
+func TestStatsLeavesStoreByteIdentical(t *testing.T) {
+	t.Setenv("TR_HOME", t.TempDir())
+	t.Setenv("NO_COLOR", "1")
+
+	s, err := cache.Open()
+	if err != nil {
+		t.Fatalf("seed open: %v", err)
+	}
+	seedAnswered(t, s, "/repo/test", "main", "hash-unchanged question", true,
+		[]cache.ConceptRef{{Slug: "hash_unchanged", Weight: 0.9}}, "", time.Now())
+	if err := s.Close(); err != nil {
+		t.Fatalf("seed close (clean close checkpoints the WAL): %v", err)
+	}
+
+	dbPath, err := cache.MemoryPath()
+	if err != nil {
+		t.Fatalf("MemoryPath: %v", err)
+	}
+	hashAt := func() []byte {
+		b, err := os.ReadFile(dbPath)
+		if err != nil {
+			t.Fatalf("read %s: %v", dbPath, err)
+		}
+		sum := sha256.Sum256(b)
+		return sum[:]
+	}
+	before := hashAt()
+
+	var buf bytes.Buffer
+	if err := runStats(&buf); err != nil {
+		t.Fatalf("runStats: %v", err)
+	}
+
+	after := hashAt()
+	if !bytes.Equal(before, after) {
+		t.Fatal("expected memory.db byte-identical after torec stats")
+	}
+
+	// The read-only connection may leave SQLite's WAL companions behind
+	// (any WAL reader recreates them); the -wal must be empty — no
+	// un-checkpointed data — and -shm is a transient index. See the
+	// design.md risk note on empty WAL companions.
+	entries, err := os.ReadDir(filepath.Dir(dbPath))
+	if err != nil {
+		t.Fatalf("read data dir: %v", err)
+	}
+	for _, e := range entries {
+		if strings.HasSuffix(e.Name(), "-wal") {
+			info, err := e.Info()
+			if err != nil {
+				t.Fatalf("stat %s: %v", e.Name(), err)
+			}
+			if info.Size() != 0 {
+				t.Fatalf("expected an empty -wal companion (pure read), got %d bytes", info.Size())
+			}
+		}
 	}
 }

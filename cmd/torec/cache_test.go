@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -2533,6 +2534,22 @@ func TestOpenConvertsExistingDBToWAL(t *testing.T) {
 // exactly.
 const dbTimeFormat = "2006-01-02 15:04:05"
 
+// mintFed registers each fed concept's registry identity before a seeded
+// question references it (the question_concepts.slug FK requires the row).
+func mintFed(t *testing.T, s *cache.Store, repo, branch string, fed []cache.ConceptRef, prose string) {
+	t.Helper()
+	if len(fed) == 0 {
+		return
+	}
+	fps := make([]cache.Fingerprint, len(fed))
+	for i, ref := range fed {
+		fps[i] = cache.Fingerprint{Concept: prose, Slug: ref.Slug, Source: "code", Weight: ref.Weight}
+	}
+	if err := s.Save(context.Background(), repo, branch, fps); err != nil {
+		t.Fatalf("minting fed concepts: %v", err)
+	}
+}
+
 // seedAnswered runs one question through save → claim → select, carrying the
 // given origin marker ("" = Commit Question) and provenance slugs in the
 // queued payload, then backdates the answered event to at (its 'queued'
@@ -2541,6 +2558,10 @@ const dbTimeFormat = "2006-01-02 15:04:05"
 func seedAnswered(t *testing.T, s *cache.Store, repo, branch, question string, correct bool, fed []cache.ConceptRef, origin string, at time.Time) {
 	t.Helper()
 	ctx := context.Background()
+
+	// Mint the provenance identities first: question_concepts.slug FKs into
+	// concept_registry, so a fed slug must exist before the question saves.
+	mintFed(t, s, repo, branch, fed, question)
 
 	qid, err := s.SaveQuestionWithResolution(ctx, repo, branch, question,
 		buildChoices([]string{"a", "b"}, 0), "", fed, cache.ResolutionMeta{
@@ -2575,6 +2596,8 @@ func seedSkipped(t *testing.T, s *cache.Store, repo, branch, question string, fe
 	t.Helper()
 	ctx := context.Background()
 
+	mintFed(t, s, repo, branch, fed, question)
+
 	qid, err := s.SaveQuestionWithResolution(ctx, repo, branch, question,
 		buildChoices([]string{"a", "b"}, 0), "", fed, cache.ResolutionMeta{
 			Difficulty: "intermediate",
@@ -2593,12 +2616,18 @@ func seedSkipped(t *testing.T, s *cache.Store, repo, branch, question string, fe
 }
 
 // backdateEvent rewrites one question's event occurred_at to at (UTC, in the
-// CURRENT_TIMESTAMP text shape). The stats day boundary is local midnight on
-// the parsed instant, so tests backdate by whole AddDate(0,0,-n) offsets
-// from now and land on the same local time-of-day.
+// CURRENT_TIMESTAMP text shape). The handle is closed immediately — a
+// lingering connection would suppress the clean-close WAL checkpoint. The
+// stats day boundary is local midnight on the parsed instant, so tests
+// backdate by whole AddDate(0,0,-n) offsets from now and land on the same
+// local time-of-day.
 func backdateEvent(t *testing.T, eventType string, questionID int64, at time.Time) {
 	t.Helper()
-	db := openRawDB(t)
+	db, err := sql.Open("sqlite", rawDBPath(t))
+	if err != nil {
+		t.Fatalf("open raw db for backdating: %v", err)
+	}
+	defer db.Close()
 	if _, err := db.Exec(
 		`UPDATE question_events SET occurred_at = ? WHERE question_id = ? AND event_type = ?`,
 		at.UTC().Format(dbTimeFormat), questionID, eventType); err != nil {
@@ -2609,10 +2638,16 @@ func backdateEvent(t *testing.T, eventType string, questionID int64, at time.Tim
 // setResurfacingTotals writes one scheduler row directly, choosing served
 // (resurfaced_count), exit_reason, and declined_count values that no normal
 // answer flow would produce in one step — the retention metric reads the
-// stored totals, not the path that produced them.
+// stored totals, not the path that produced them. The handle is closed
+// immediately (a lingering connection would suppress the clean-close WAL
+// checkpoint).
 func setResurfacingTotals(t *testing.T, slug, exitReason string, resurfacedCount int) {
 	t.Helper()
-	db := openRawDB(t)
+	db, err := sql.Open("sqlite", rawDBPath(t))
+	if err != nil {
+		t.Fatalf("open raw db for resurfacing seeding: %v", err)
+	}
+	defer db.Close()
 	if _, err := db.Exec(`
 INSERT INTO resurfacing (slug, next_eligible_after, interval_days, declined_count, resurfaced_count, exit_reason)
 VALUES (?, ?, 7, 0, ?, ?)
@@ -2624,6 +2659,18 @@ ON CONFLICT(slug) DO UPDATE SET
 	}
 }
 
+// writeSightings opens a fresh write-side store and counts the sightings for
+// the seeded surface — the "nothing was written" baseline and re-check.
+func writeSightings(ctx context.Context) (int, error) {
+	s, err := cache.Open()
+	if err != nil {
+		return 0, err
+	}
+	defer s.Close()
+	recent, err := s.Recent(ctx, "/repo/test", "main", 10)
+	return len(recent), err
+}
+
 // TestOpenReadOnlyRefusesWritesAndServesReads is the 1.2 verification: the
 // stats path's connection rejects every write at the database level while
 // reads work normally.
@@ -2631,11 +2678,6 @@ func TestOpenReadOnlyRefusesWritesAndServesReads(t *testing.T) {
 	s := setupCache(t)
 	ctx := context.Background()
 
-	if err := s.Save(ctx, "/repo/test", "main", []cache.Fingerprint{
-		{Concept: "exponential-backoff", Slug: "exponential_backoff", Source: "code", Weight: 1.0},
-	}); err != nil {
-		t.Fatalf("seed Save: %v", err)
-	}
 	seedAnswered(t, s, "/repo/test", "main", "answered question", true,
 		[]cache.ConceptRef{{Slug: "exponential_backoff", Weight: 0.9}}, "", time.Now())
 	s.Close()
@@ -2645,6 +2687,12 @@ func TestOpenReadOnlyRefusesWritesAndServesReads(t *testing.T) {
 		t.Fatalf("OpenReadOnly: %v", err)
 	}
 	defer ro.Close()
+
+	// The seeded sighting count, captured before any write attempt.
+	seededSightings, err := writeSightings(ctx)
+	if err != nil {
+		t.Fatalf("counting seeded sightings: %v", err)
+	}
 
 	// Reads succeed.
 	snap, err := ro.StatsSnapshot(ctx, time.Now())
@@ -2676,8 +2724,16 @@ func TestOpenReadOnlyRefusesWritesAndServesReads(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Recent: %v", err)
 	}
-	if len(recent) != 1 {
-		t.Fatalf("expected read-only write attempts to leave no rows, got %d sightings", len(recent))
+	if len(recent) != seededSightings {
+		t.Fatalf("expected read-only write attempts to leave no rows, got %d sightings (seeded %d)",
+			len(recent), seededSightings)
+	}
+	aliases, err := writeSide.Aliases(ctx)
+	if err != nil {
+		t.Fatalf("Aliases: %v", err)
+	}
+	if len(aliases) != 0 {
+		t.Fatalf("expected refused AddAlias to write no alias rows, got %+v", aliases)
 	}
 }
 
@@ -2694,5 +2750,267 @@ func TestOpenReadOnlyMissingStoreIsNotExist(t *testing.T) {
 	}
 	if !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("expected the error to wrap os.ErrNotExist, got %v", err)
+	}
+}
+
+// wantSnapshot is one table case's expected StatsSnapshot, asserted field by
+// field so a failing case names which metric drifted.
+type wantSnapshot struct {
+	streakCurrent int
+	streakBest    int
+	w7d           cache.AccuracyWindow
+	w30d          cache.AccuracyWindow
+	wAll          cache.AccuracyWindow
+	concepts      cache.ConceptsCovered
+	retention     cache.RetentionOutcomes
+}
+
+func assertSnapshot(t *testing.T, got cache.StatsSnapshot, want wantSnapshot) {
+	t.Helper()
+	if got.StreakCurrent != want.streakCurrent {
+		t.Fatalf("streak current: got %d, want %d", got.StreakCurrent, want.streakCurrent)
+	}
+	if got.StreakBest != want.streakBest {
+		t.Fatalf("streak best: got %d, want %d", got.StreakBest, want.streakBest)
+	}
+	if got.Answered.Windows[cache.Window7Days] != want.w7d {
+		t.Fatalf("7-day window: got %+v, want %+v", got.Answered.Windows[cache.Window7Days], want.w7d)
+	}
+	if got.Answered.Windows[cache.Window30Days] != want.w30d {
+		t.Fatalf("30-day window: got %+v, want %+v", got.Answered.Windows[cache.Window30Days], want.w30d)
+	}
+	if got.Answered.Windows[cache.WindowAllTime] != want.wAll {
+		t.Fatalf("all-time window: got %+v, want %+v", got.Answered.Windows[cache.WindowAllTime], want.wAll)
+	}
+	if got.Concepts != want.concepts {
+		t.Fatalf("concepts covered: got %+v, want %+v", got.Concepts, want.concepts)
+	}
+	if got.Retention != want.retention {
+		t.Fatalf("retention: got %+v, want %+v", got.Retention, want.retention)
+	}
+}
+
+// TestStatsSnapshotMetricScenarios is the 1.3 table-driven verification: each
+// case seeds one of the spec's metric scenarios and asserts the exact
+// snapshot.
+func TestStatsSnapshotMetricScenarios(t *testing.T) {
+	now := time.Now()
+
+	seedActiveStreak := func(t *testing.T, s *cache.Store) {
+		for i := 0; i < 6; i++ {
+			seedAnswered(t, s, "/repo/test", "main", fmt.Sprintf("day question %d", i), true,
+				[]cache.ConceptRef{{Slug: "streak_concept", Weight: 0.9}}, "", now.AddDate(0, 0, -i))
+		}
+	}
+
+	seedSkipOnlyDay := func(t *testing.T, s *cache.Store) {
+		seedAnswered(t, s, "/repo/test", "main", "answered today", true, nil, "", now)
+		seedSkipped(t, s, "/repo/test", "main", "skipped yesterday", nil, "", now.AddDate(0, 0, -1))
+	}
+
+	seedGapAndBest := func(t *testing.T, s *cache.Store) {
+		// A three-day run ended 40 days ago (outside the 30-day window);
+		// today's single answer is the live run.
+		for i := 42; i >= 40; i-- {
+			seedAnswered(t, s, "/repo/test", "main", fmt.Sprintf("run question %d", i), true, nil, "", now.AddDate(0, 0, -i))
+		}
+		seedAnswered(t, s, "/repo/test", "main", "answered today", true, nil, "", now)
+	}
+
+	seedOriginSplit := func(t *testing.T, s *cache.Store) {
+		// 10 commit questions answered (8 Hit) and 2 Bonus Questions (1 Hit)
+		// in the last 7 days — the spec's origin-split scenario.
+		for i := 0; i < 10; i++ {
+			seedAnswered(t, s, "/repo/test", "main", fmt.Sprintf("commit question %d", i), i < 8, nil, "", now)
+		}
+		seedAnswered(t, s, "/repo/test", "main", "bonus question 1", true, nil, cache.ResurfacedOrigin, now)
+		seedAnswered(t, s, "/repo/test", "main", "bonus question 2", false, nil, cache.ResurfacedOrigin, now)
+	}
+
+	seedWindowsAge := func(t *testing.T, s *cache.Store) {
+		seedAnswered(t, s, "/repo/test", "main", "answered today", true, nil, "", now)
+		seedAnswered(t, s, "/repo/test", "main", "answered 20 days ago", true, nil, "", now.AddDate(0, 0, -20))
+		seedAnswered(t, s, "/repo/test", "main", "answered 40 days ago", false, nil, "", now.AddDate(0, 0, -40))
+	}
+
+	seedCrossRepoCoverage := func(t *testing.T, s *cache.Store) {
+		// Concept X answered in repo A; concept Y answered in repos A and B
+		// (a Hit in B, a Miss in A) — the spec's cross-repo scenario.
+		seedAnswered(t, s, "/repo/a", "main", "x in a", true,
+			[]cache.ConceptRef{{Slug: "x_concept", Weight: 0.9}}, "", now)
+		seedAnswered(t, s, "/repo/a", "main", "y in a (miss)", false,
+			[]cache.ConceptRef{{Slug: "y_concept", Weight: 0.9}}, "", now)
+		seedAnswered(t, s, "/repo/b", "main", "y in b (hit)", true,
+			[]cache.ConceptRef{{Slug: "y_concept", Weight: 0.9}}, "", now)
+	}
+
+	seedRetentionLoop := func(t *testing.T, s *cache.Store) {
+		// 7 Bonus Offers served across 5 exited concepts (4 answered-out,
+		// 1 declined-out), 4 Bonus Questions resolved of which 3 Hit — the
+		// spec's retention-line scenario (plus a live row still in the loop).
+		setResurfacingTotals(t, "exited_1", "answered-out", 1)
+		setResurfacingTotals(t, "exited_2", "answered-out", 1)
+		setResurfacingTotals(t, "exited_3", "answered-out", 1)
+		setResurfacingTotals(t, "exited_4", "answered-out", 1)
+		setResurfacingTotals(t, "declined_1", "declined-out", 3)
+		setResurfacingTotals(t, "still_live", "", 0)
+		for i := 0; i < 4; i++ {
+			seedAnswered(t, s, "/repo/test", "main", fmt.Sprintf("bonus question %d", i), i < 3, nil, cache.ResurfacedOrigin, now)
+		}
+	}
+
+	seedSkippedBonusResolves := func(t *testing.T, s *cache.Store) {
+		// A skipped Bonus Question resolves the offer (answered-out exit
+		// semantics) without ever entering the accuracy windows.
+		seedSkipped(t, s, "/repo/test", "main", "skipped bonus", nil, cache.ResurfacedOrigin, now)
+		seedAnswered(t, s, "/repo/test", "main", "one commit answer", true, nil, "", now)
+	}
+
+	cases := []struct {
+		name string
+		seed func(t *testing.T, s *cache.Store)
+		want wantSnapshot
+	}{
+		{
+			name: "active streak of six days",
+			seed: seedActiveStreak,
+			want: wantSnapshot{
+				streakCurrent: 6,
+				streakBest:    6,
+				w7d:           cache.AccuracyWindow{CommitAnswered: 6, CommitHit: 6},
+				w30d:          cache.AccuracyWindow{CommitAnswered: 6, CommitHit: 6},
+				wAll:          cache.AccuracyWindow{CommitAnswered: 6, CommitHit: 6},
+				concepts:      cache.ConceptsCovered{Distinct: 1, HitAtLeastOnce: 1, Repos: 1},
+			},
+		},
+		{
+			name: "skip-only day breaks the run",
+			seed: seedSkipOnlyDay,
+			want: wantSnapshot{
+				streakCurrent: 1,
+				streakBest:    1,
+				w7d:           cache.AccuracyWindow{CommitAnswered: 1, CommitHit: 1},
+				w30d:          cache.AccuracyWindow{CommitAnswered: 1, CommitHit: 1},
+				wAll:          cache.AccuracyWindow{CommitAnswered: 1, CommitHit: 1},
+				concepts:      cache.ConceptsCovered{Repos: 1},
+				retention:     cache.RetentionOutcomes{},
+			},
+		},
+		{
+			name: "gap resets current, best survives",
+			seed: seedGapAndBest,
+			want: wantSnapshot{
+				streakCurrent: 1,
+				streakBest:    3,
+				w7d:           cache.AccuracyWindow{CommitAnswered: 1, CommitHit: 1},
+				w30d:          cache.AccuracyWindow{CommitAnswered: 1, CommitHit: 1},
+				wAll:          cache.AccuracyWindow{CommitAnswered: 4, CommitHit: 4},
+				concepts:      cache.ConceptsCovered{Repos: 1},
+			},
+		},
+		{
+			name: "origin split reflects resurfaced provenance",
+			seed: seedOriginSplit,
+			want: wantSnapshot{
+				streakCurrent: 1,
+				streakBest:    1,
+				w7d:           cache.AccuracyWindow{CommitAnswered: 10, CommitHit: 8, BonusAnswered: 2, BonusHit: 1},
+				w30d:          cache.AccuracyWindow{CommitAnswered: 10, CommitHit: 8, BonusAnswered: 2, BonusHit: 1},
+				wAll:          cache.AccuracyWindow{CommitAnswered: 10, CommitHit: 8, BonusAnswered: 2, BonusHit: 1},
+				concepts:      cache.ConceptsCovered{Repos: 1},
+				retention:     cache.RetentionOutcomes{Resolved: 2, ResolvedHit: 1},
+			},
+		},
+		{
+			name: "windows age out independently",
+			seed: seedWindowsAge,
+			want: wantSnapshot{
+				streakCurrent: 1,
+				streakBest:    1,
+				w7d:           cache.AccuracyWindow{CommitAnswered: 1, CommitHit: 1},
+				w30d:          cache.AccuracyWindow{CommitAnswered: 2, CommitHit: 2},
+				wAll:          cache.AccuracyWindow{CommitAnswered: 3, CommitHit: 2},
+				concepts:      cache.ConceptsCovered{Repos: 1},
+			},
+		},
+		{
+			name: "cross-repo coverage follows the person",
+			seed: seedCrossRepoCoverage,
+			want: wantSnapshot{
+				streakCurrent: 1,
+				streakBest:    1,
+				w7d:           cache.AccuracyWindow{CommitAnswered: 3, CommitHit: 2},
+				w30d:          cache.AccuracyWindow{CommitAnswered: 3, CommitHit: 2},
+				wAll:          cache.AccuracyWindow{CommitAnswered: 3, CommitHit: 2},
+				concepts:      cache.ConceptsCovered{Distinct: 2, HitAtLeastOnce: 2, MissAtLeastOnce: 1, Repos: 2},
+			},
+		},
+		{
+			name: "retention line matches loop state",
+			seed: seedRetentionLoop,
+			want: wantSnapshot{
+				streakCurrent: 1,
+				streakBest:    1,
+				w7d:           cache.AccuracyWindow{BonusAnswered: 4, BonusHit: 3},
+				w30d:          cache.AccuracyWindow{BonusAnswered: 4, BonusHit: 3},
+				wAll:          cache.AccuracyWindow{BonusAnswered: 4, BonusHit: 3},
+				concepts:      cache.ConceptsCovered{Repos: 1},
+				retention:     cache.RetentionOutcomes{Served: 7, Resolved: 4, ResolvedHit: 3, AnsweredOut: 4, DeclinedOut: 1},
+			},
+		},
+		{
+			name: "skipped Bonus Question resolves but never counts as accuracy",
+			seed: seedSkippedBonusResolves,
+			want: wantSnapshot{
+				streakCurrent: 1,
+				streakBest:    1,
+				w7d:           cache.AccuracyWindow{CommitAnswered: 1, CommitHit: 1},
+				w30d:          cache.AccuracyWindow{CommitAnswered: 1, CommitHit: 1},
+				wAll:          cache.AccuracyWindow{CommitAnswered: 1, CommitHit: 1},
+				concepts:      cache.ConceptsCovered{Repos: 1},
+				retention:     cache.RetentionOutcomes{Resolved: 1},
+			},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			s := setupCache(t)
+			tc.seed(t, s)
+
+			snap, err := s.StatsSnapshot(context.Background(), now)
+			if err != nil {
+				t.Fatalf("StatsSnapshot: %v", err)
+			}
+			if !snap.HasHistory() {
+				t.Fatal("expected HasHistory true with answered history")
+			}
+			assertSnapshot(t, snap, tc.want)
+		})
+	}
+}
+
+// TestStatsSnapshotEmptyHistory pins the zero-state gate: a store with only
+// unanswered questions reports no history.
+func TestStatsSnapshotEmptyHistory(t *testing.T) {
+	s := setupCache(t)
+	ctx := context.Background()
+
+	if err := s.SaveQuestion(ctx, "/repo/test", "main", "queued but never answered",
+		buildChoices([]string{"a", "b"}, 0), "", nil); err != nil {
+		t.Fatalf("seed queued question: %v", err)
+	}
+	seedSkipped(t, s, "/repo/test", "main", "skipped only", nil, "", time.Now())
+
+	snap, err := s.StatsSnapshot(ctx, time.Now())
+	if err != nil {
+		t.Fatalf("StatsSnapshot: %v", err)
+	}
+	if snap.HasHistory() {
+		t.Fatalf("expected no answered history (skip and queued do not count), got %+v", snap)
+	}
+	if snap.StreakCurrent != 0 || snap.StreakBest != 0 {
+		t.Fatalf("expected zero streaks with no answered history, got current=%d best=%d",
+			snap.StreakCurrent, snap.StreakBest)
 	}
 }
