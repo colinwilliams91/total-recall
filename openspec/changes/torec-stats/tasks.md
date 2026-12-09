@@ -20,5 +20,5 @@
 
 - [x] 4.1 Headless e2e: start the daemon (integration harness), drive a commit question to an answer, run `torec stats` against the same DB with the daemon still running and mid-pipeline — correct numbers, no lock errors; then stop the daemon and confirm identical output without it
 - [x] 4.2 Manual e2e with a scratch `TR_HOME` and real usage: several commits over distinct days (manipulate one answered event's `occurred_at` for a multi-day streak), one skipped, one accepted Bonus Offer — record the rendered view in the change notes for the launch demo
-- [ ] 4.3 `GLOSSARY.md` gains the Streak entry in this change; extend it if further terms crystallize during implementation; verify the domain-modeling audit passes
-- [ ] 4.4 Full gate: `go build ./... && go vet ./... && go test ./...` green; changelog entry under Unreleased
+- [x] 4.3 `GLOSSARY.md` gains the Streak entry in this change; extend it if further terms crystallize during implementation; verify the domain-modeling audit passes
+- [x] 4.4 Full gate: `go build ./... && go vet ./... && go test ./...` green; changelog entry under Unreleased
