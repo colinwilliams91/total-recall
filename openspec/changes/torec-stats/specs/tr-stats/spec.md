@@ -20,7 +20,7 @@ The `torec stats` command SHALL compute all statistics from the local `memory.db
 - **THEN** the output is identical to the connected case — no telemetry, no update checks, no provider calls
 
 ### Requirement: Stats are computed read-only, leaving no trace
-The `torec stats` command SHALL NOT write to `memory.db` — no scheduler rows, no events, no schema changes, no connection state that outlives the process. Every statistic SHALL be computed on the fly at invocation time; no materialized stats tables or snapshots exist.
+The `torec stats` command SHALL NOT write to `memory.db` — no scheduler rows, no events, no schema changes — and SHALL leave the database file byte-identical after a run (a read-only WAL reader may create empty 0-byte `-wal`/`-shm` companion files, which carry no data; the `memory.db` content itself is the invariant). Every statistic SHALL be computed on the fly at invocation time; no materialized stats tables or snapshots exist.
 
 #### Scenario: Stats leaves the store byte-identical
 - **WHEN** `torec stats` runs against a `memory.db` snapshot and the file is hashed before and after
