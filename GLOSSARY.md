@@ -56,6 +56,9 @@ The incorrect outcome of an Answered Question, tallied per linked concept throug
 **Hit**:
 The correct outcome of an Answered Question, tallied per linked concept through the provenance join.
 
+**Streak**:
+A run of consecutive local-calendar days, ending today or yesterday, each containing at least one Answered Question; a skipped-only day breaks the run. The best Streak is the longest such run over all history.
+
 **Selection**:
 One user pick: the (Question, Choice) pair recorded when a user answers. A multi-select Question yields multiple Selections; skipping yields none.
 _Avoid_: answer, submission (for completed picks)
