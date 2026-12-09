@@ -4,9 +4,9 @@ The full install-and-setup flow (init, config, daemon, hooks) lives in the
 [README](../README.md#setup). This guide covers the platform-specific bits:
 how to get the `torec` binary onto each OS, and how to remove it again.
 
-Total Recall ships as a single static Go binary. Two install channels exist:
+Total Recall ships as a single static Go binary. Three install methods exist:
 
-| Channel | Platforms | Requires |
+| Method | Platforms | Requires |
 |---------|-----------|----------|
 | `go install` | all | Go 1.25.5+ |
 | Package managers (brew cask / scoop) | macOS / Windows | tag `v1.0.0` or later |
@@ -46,7 +46,9 @@ next login. Check it with `systemctl --user status torec`.
 
 ### Uninstall
 
-Five layers can exist; remove each independently:
+Six layers can exist — binary, user config, user cache, repo config, git
+hooks, autostart entry. Remove each independently; user config and user cache
+both live under `~/.tr`:
 
 ```sh
 torec stop                          # stop the daemon (if running)
@@ -56,15 +58,19 @@ systemctl --user daemon-reload
 
 cd <each repo using torec>
 git rm .tr.yaml 2>/dev/null         # repo config (keep or remove, your call)
-rm -f .git/hooks/pre-commit .git/hooks/commit-msg .git/hooks/pre-push
+rm -f .git/hooks/pre-commit .git/hooks/commit-msg .git/hooks/pre-push .git/hooks/post-commit
 rm -f ~/.local/bin/torec            # or: go remove-style, delete from $GOPATH/bin
 
-rm -rf ~/.tr                        # user config + memory.db cache
+rm -rf ~/.tr                        # user config + user cache
 ```
 
 The binary is stateless — deleting it does not touch your config or data. The
-Git hooks are static scripts that POST to `localhost:7331`; once the daemon and
-binary are gone they just print a no-daemon advisory, so remove them per repo.
+hooks are static scripts: the dispatch hooks (pre-commit, pre-push) POST to
+`localhost:7331` and, with the daemon gone, just print a no-daemon advisory;
+commit-msg is an intentional no-op. post-commit is different — it execs the
+binary at the path baked in at `torec repo` time to run `ask`, so with the
+binary gone it fails loudly with "No such file or directory". Remove the hooks
+per repo.
 
 ## macOS
 
@@ -88,7 +94,7 @@ Same `go install` line as Linux above.
 brew uninstall --cask total-recall
 brew untap colinwilliams91/tap
 launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/com.colinwilliams91.total-recall.plist 2>/dev/null
-rm -f ~/Library/LaunchAgents/com.colinwilliams91.total-recall.plist   # autostart agent
+rm -f ~/Library/LaunchAgents/com.colinwilliams91.total-recall.plist   # autostart entry
 rm -rf ~/.tr
 ```
 
@@ -112,7 +118,7 @@ Same `go install` line; on Windows the binary is `torec.exe` under `%GOPATH%\bin
 ```powershell
 scoop uninstall total-recall
 scoop bucket rm colinwilliams91
-Remove-Item "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\torec-autostart.cmd" -ErrorAction SilentlyContinue  # autostart
+Remove-Item "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\torec-autostart.cmd" -ErrorAction SilentlyContinue  # autostart entry
 Remove-Item -Recurse -Force "$env:USERPROFILE\.tr"
 ```
 
@@ -122,6 +128,6 @@ Plus the per-repo hook/config removal as in the Linux section.
 
 - `command -v torec` finds nothing → the install dir is not on `PATH`
 - Hooks print a no-daemon advisory → start `torec serve` (or check the
-  autostart unit), or remove the hooks from that repo
+  autostart entry), or remove the hooks from that repo
 - `torec status` shows the daemon down with full config → see PR #69's status
   fix; the pidfile is `<data-dir>/daemon.pid`
