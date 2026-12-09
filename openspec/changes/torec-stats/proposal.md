@@ -12,11 +12,12 @@ marketing (GTM.md Wave B, workstream `10-opsx-e`).
 ## What Changes
 
 - **New `torec stats` command** — a read-only statistics view computed entirely
-  on the fly from the local `memory.db`: streak (current + best), answer
-  accuracy over 7-day / 30-day / all-time windows split by origin (Commit
-  Questions vs Bonus Questions), distinct concepts covered with Hit/Miss split
-  and repository count, and retention outcomes (bonuses offered / accepted /
-  Hit, concepts exited answered-out vs declined-out).
+  on the fly from the local `memory.db`: streak (current + best), accuracy
+  (Hit / answered) over 7-day / 30-day / all-time windows split by origin
+  (Commit Questions vs Bonus Questions), distinct concepts covered with
+  Hit/Miss split and repository count, and retention outcomes (Bonus Offers
+  served / Bonus Questions resolved / Hit, concepts exited answered-out vs
+  declined-out).
 - **WAL journal mode at store open** — one additive DSN pragma alongside the
   existing foreign-keys pragma, so the CLI can read `memory.db` concurrently
   with the running daemon without locks. Stats is then daemon-independent:
@@ -34,7 +35,7 @@ marketing (GTM.md Wave B, workstream `10-opsx-e`).
 Zero friction added: no new daemon surface, no hook changes, no config. The
 command is an explicit, user-invoked read — it prints and exits. Works piped
 (unlike `torec ask`, there is no TTY gate). Zero network calls: the privacy
-position ("your answers never leave your machine — there is nothing to send")
+position ("your selections never leave your machine — there is nothing to send")
 becomes a spec requirement, quotable on the landing page.
 
 Background vs commit-time: nothing runs in the background and nothing touches

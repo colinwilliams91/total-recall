@@ -72,8 +72,9 @@ streaks and windows (cheap at any realistic volume).
   event payload's `origin` (`resurfaced` → Bonus Question, else Commit
   Question). Skips and unresolved questions are excluded.
 - **Concepts covered**: distinct registry slugs with ≥1 answered question,
-  lifetime Hit/Miss split, distinct repositories among them.
-- **Retention**: Bonus Questions served (`resurfacing.resurfaced_count`
+  lifetime Hit/Miss split, distinct repositories among them. A display label,
+  not a new concept — derivative of the pinned user-scoped concept identity.
+- **Retention**: Bonus Offers served (`resurfacing.resurfaced_count`
   totals), accepted-and-resolved (resolved resurfaced-origin questions), Hits
   among them, and exit split (`exit_reason` = answered-out / declined-out).
 

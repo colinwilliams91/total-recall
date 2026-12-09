@@ -38,25 +38,25 @@ The streak SHALL be the number of consecutive calendar days (local time) ending 
 - **THEN** the streak counts only the days with answers — a skipped-only day breaks the run
 
 ### Requirement: Accuracy is reported over three fixed windows split by origin
-The accuracy SHALL be Hit / answered questions over three labeled windows — last 7 days, last 30 days, all time — split into Commit Questions and Bonus Questions by the question's queued-event origin marker (`resurfaced` vs none). Questions answered but skipped or unresolved SHALL NOT count toward accuracy.
+The accuracy SHALL be Hit / answered questions over three labeled windows — last 7 days, last 30 days, all time — split into Commit Questions and Bonus Questions by the question's queued-event origin marker (`resurfaced` vs none). Questions skipped or left unresolved are not Answered and SHALL NOT count toward accuracy.
 
 #### Scenario: Origin split reflects resurfaced provenance
 - **WHEN** the user answered 10 commit questions (8 Hit) and 2 Bonus Questions (1 Hit) in the last 7 days
-- **THEN** the 7-day row shows commit questions 8/10 and retention questions 1/2 — the two populations are never blended
+- **THEN** the 7-day row shows commit questions 8/10 and Bonus Questions 1/2 — the two populations are never blended
 
 ### Requirement: Concepts covered aggregates the learner across repositories
-The concepts-covered count SHALL be the number of distinct user-scoped concept identities with at least one answered question across all repositories, split by lifetime outcome (Hit at least once / Miss at least once may overlap), plus the number of distinct repositories the answered questions came from.
+The concepts-covered count SHALL be the number of distinct user-scoped concept identities with at least one answered question across all repositories, split by lifetime outcome (Hit at least once / Miss at least once may overlap), plus the number of distinct repositories the answered questions came from. The label is derivative, not a second concept: "concepts covered" names exactly those distinct user-scoped concept identities (Working Surface, ADR 0004) with ≥1 answered question.
 
 #### Scenario: Cross-repo coverage
 - **WHEN** the learner answered questions covering concept X in repo A and concept Y in repos A and B
 - **THEN** concepts covered shows 2, and the repository count shows 2 — eligibility follows the person, per ADR 0004
 
 ### Requirement: Retention outcomes summarize the resurfacing loop
-The retention line SHALL report: Bonus Questions served, accepted (resolved), and Hit among them, plus the number of concepts exited as answered-out and as declined-out.
+The retention line SHALL report: Bonus Offers served, Bonus Questions resolved, and Hits among them, plus the number of concepts exited as answered-out and as declined-out.
 
 #### Scenario: Retention line matches loop state
-- **WHEN** 5 bonus offers were served, 4 resolved (3 Hit), and 1 concept exited declined-out
-- **THEN** the retention line reports 5 served, 4 accepted (3 Hit), and the exited split 4 answered-out / 1 declined-out
+- **WHEN** 7 bonus offers were served, 4 resolved (3 Hit), and 1 concept exited declined-out
+- **THEN** the retention line reports 7 served, 4 resolved (3 Hit), and the exited split 4 answered-out / 1 declined-out
 
 ### Requirement: Zero state renders a friendly first-day view
 When no answered history exists, `torec stats` SHALL render a friendly empty state (no streak, no accuracy rows, an invitation to make the first commit) rather than zeros, an error, or an empty screen.
