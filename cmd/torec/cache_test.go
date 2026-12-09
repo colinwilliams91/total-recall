@@ -2525,3 +2525,174 @@ func TestOpenConvertsExistingDBToWAL(t *testing.T) {
 		t.Fatalf("expected journal mode wal after reopen, got %q", mode)
 	}
 }
+
+// ── read-only open path + StatsSnapshot (tr-stats) ───────────────────────────
+
+// dbTimeFormat is the SQLite CURRENT_TIMESTAMP text shape; backdating helper
+// writes occurred_at values in this format so parseOccurredAt reads them back
+// exactly.
+const dbTimeFormat = "2006-01-02 15:04:05"
+
+// seedAnswered runs one question through save → claim → select, carrying the
+// given origin marker ("" = Commit Question) and provenance slugs in the
+// queued payload, then backdates the answered event to at (its 'queued'
+// event keeps the real creation time — only the answered instant matters to
+// the stats windows and streak).
+func seedAnswered(t *testing.T, s *cache.Store, repo, branch, question string, correct bool, fed []cache.ConceptRef, origin string, at time.Time) {
+	t.Helper()
+	ctx := context.Background()
+
+	qid, err := s.SaveQuestionWithResolution(ctx, repo, branch, question,
+		buildChoices([]string{"a", "b"}, 0), "", fed, cache.ResolutionMeta{
+			Difficulty: "intermediate",
+			Origin:     origin,
+		})
+	if err != nil {
+		t.Fatalf("SaveQuestionWithResolution: %v", err)
+	}
+	if _, err := s.NextQuestion(ctx, repo, branch, "test"); err != nil {
+		t.Fatalf("NextQuestion: %v", err)
+	}
+	choiceIdx := 0 // choice "a" is correct
+	if !correct {
+		choiceIdx = 1
+	}
+	var choiceID int64
+	q, err := s.GetQuestion(ctx, qid)
+	if err != nil {
+		t.Fatalf("GetQuestion: %v", err)
+	}
+	choiceID = q.Choices[choiceIdx].ID
+	if err := s.SubmitSelection(ctx, qid, []int64{choiceID}, ""); err != nil {
+		t.Fatalf("SubmitSelection: %v", err)
+	}
+	backdateEvent(t, "answered", qid, at)
+}
+
+// seedSkipped saves and skips one question with the given origin marker,
+// backdating the skipped event to at.
+func seedSkipped(t *testing.T, s *cache.Store, repo, branch, question string, fed []cache.ConceptRef, origin string, at time.Time) {
+	t.Helper()
+	ctx := context.Background()
+
+	qid, err := s.SaveQuestionWithResolution(ctx, repo, branch, question,
+		buildChoices([]string{"a", "b"}, 0), "", fed, cache.ResolutionMeta{
+			Difficulty: "intermediate",
+			Origin:     origin,
+		})
+	if err != nil {
+		t.Fatalf("SaveQuestionWithResolution: %v", err)
+	}
+	if _, err := s.NextQuestion(ctx, repo, branch, "test"); err != nil {
+		t.Fatalf("NextQuestion: %v", err)
+	}
+	if err := s.SkipQuestion(ctx, qid); err != nil {
+		t.Fatalf("SkipQuestion: %v", err)
+	}
+	backdateEvent(t, "skipped", qid, at)
+}
+
+// backdateEvent rewrites one question's event occurred_at to at (UTC, in the
+// CURRENT_TIMESTAMP text shape). The stats day boundary is local midnight on
+// the parsed instant, so tests backdate by whole AddDate(0,0,-n) offsets
+// from now and land on the same local time-of-day.
+func backdateEvent(t *testing.T, eventType string, questionID int64, at time.Time) {
+	t.Helper()
+	db := openRawDB(t)
+	if _, err := db.Exec(
+		`UPDATE question_events SET occurred_at = ? WHERE question_id = ? AND event_type = ?`,
+		at.UTC().Format(dbTimeFormat), questionID, eventType); err != nil {
+		t.Fatalf("backdating %s event for question %d: %v", eventType, questionID, err)
+	}
+}
+
+// setResurfacingTotals writes one scheduler row directly, choosing served
+// (resurfaced_count), exit_reason, and declined_count values that no normal
+// answer flow would produce in one step — the retention metric reads the
+// stored totals, not the path that produced them.
+func setResurfacingTotals(t *testing.T, slug, exitReason string, resurfacedCount int) {
+	t.Helper()
+	db := openRawDB(t)
+	if _, err := db.Exec(`
+INSERT INTO resurfacing (slug, next_eligible_after, interval_days, declined_count, resurfaced_count, exit_reason)
+VALUES (?, ?, 7, 0, ?, ?)
+ON CONFLICT(slug) DO UPDATE SET
+  resurfaced_count = excluded.resurfaced_count,
+  exit_reason      = excluded.exit_reason`,
+		slug, time.Now().UTC().AddDate(0, 0, 7), resurfacedCount, exitReason); err != nil {
+		t.Fatalf("seeding resurfacing row for %q: %v", slug, err)
+	}
+}
+
+// TestOpenReadOnlyRefusesWritesAndServesReads is the 1.2 verification: the
+// stats path's connection rejects every write at the database level while
+// reads work normally.
+func TestOpenReadOnlyRefusesWritesAndServesReads(t *testing.T) {
+	s := setupCache(t)
+	ctx := context.Background()
+
+	if err := s.Save(ctx, "/repo/test", "main", []cache.Fingerprint{
+		{Concept: "exponential-backoff", Slug: "exponential_backoff", Source: "code", Weight: 1.0},
+	}); err != nil {
+		t.Fatalf("seed Save: %v", err)
+	}
+	seedAnswered(t, s, "/repo/test", "main", "answered question", true,
+		[]cache.ConceptRef{{Slug: "exponential_backoff", Weight: 0.9}}, "", time.Now())
+	s.Close()
+
+	ro, err := cache.OpenReadOnly()
+	if err != nil {
+		t.Fatalf("OpenReadOnly: %v", err)
+	}
+	defer ro.Close()
+
+	// Reads succeed.
+	snap, err := ro.StatsSnapshot(ctx, time.Now())
+	if err != nil {
+		t.Fatalf("StatsSnapshot on read-only connection: %v", err)
+	}
+	if !snap.HasHistory() {
+		t.Fatalf("expected answered history through read-only connection, got %+v", snap)
+	}
+
+	// Writes fail at the database level. Save is not a usable probe here:
+	// resolveIdentity's element-level skip treats the registry-mint refusal
+	// as a malformed element and drops the batch silently. AddAlias writes
+	// inside a transaction whose errors propagate.
+	if err := ro.AddAlias(ctx, "backoff_alias", "exponential_backoff"); err == nil {
+		t.Fatal("expected AddAlias on read-only connection to fail")
+	} else if !strings.Contains(err.Error(), "readonly database") {
+		t.Fatalf("expected the write refusal to be the SQLite readonly error, got %v", err)
+	}
+
+	// The refused write left nothing behind: the write-side store still
+	// shows exactly the seeded state.
+	writeSide, err := cache.Open()
+	if err != nil {
+		t.Fatalf("reopen write-side store: %v", err)
+	}
+	defer writeSide.Close()
+	recent, err := writeSide.Recent(ctx, "/repo/test", "main", 10)
+	if err != nil {
+		t.Fatalf("Recent: %v", err)
+	}
+	if len(recent) != 1 {
+		t.Fatalf("expected read-only write attempts to leave no rows, got %d sightings", len(recent))
+	}
+}
+
+// TestOpenReadOnlyMissingStoreIsNotExist pins the missing-file contract: the
+// CLI needs to distinguish "no store yet" (render the zero state) from a
+// real open error.
+func TestOpenReadOnlyMissingStoreIsNotExist(t *testing.T) {
+	t.Setenv("TR_HOME", t.TempDir())
+
+	ro, err := cache.OpenReadOnly()
+	if err == nil {
+		ro.Close()
+		t.Fatal("expected error for missing memory.db")
+	}
+	if !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("expected the error to wrap os.ErrNotExist, got %v", err)
+	}
+}

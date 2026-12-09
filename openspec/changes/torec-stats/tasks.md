@@ -2,8 +2,8 @@
 
 ## 1. Store foundation (WAL + aggregation)
 
-- [ ] 1.1 Add the WAL DSN pragma to `Open()` next to the foreign-keys pragma and verify an existing `memory.db` opens and converts without data loss (test opens a pre-WAL DB with legacy rows, reopens, verifies rows survive and journal mode is WAL) — update `internal/cache/MIGRATION.md` with the WAL note (including the copy-without-`-wal` caveat)
-- [ ] 1.2 Implement the read-only open path used by the CLI (`mode=ro` + `busy_timeout`) and verify it refuses writes while succeeding on reads
+- [x] 1.1 Add the WAL DSN pragma to `Open()` next to the foreign-keys pragma and verify an existing `memory.db` opens and converts without data loss (test opens a pre-WAL DB with legacy rows, reopens, verifies rows survive and journal mode is WAL) — update `internal/cache/MIGRATION.md` with the WAL note (including the copy-without-`-wal` caveat)
+- [x] 1.2 Implement the read-only open path used by the CLI (`mode=ro` + `busy_timeout`) and verify it refuses writes while succeeding on reads
 - [ ] 1.3 Implement `StatsSnapshot()` read-only aggregation per D3 (streak + best over `answered` events by local calendar day, accuracy windows 7d/30d/all-time split by queued-payload `origin`, distinct concepts with Hit/Miss split + distinct repos, retention served/resolved/Hit + exit split) — verify with `cache_test.go` table-driven cases per the spec's metric scenarios, and a concurrency integration test: daemon-store writer mid-transaction + CLI read-only reader succeed simultaneously (WAL proof)
 
 ## 2. Presentation
