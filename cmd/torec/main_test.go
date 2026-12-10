@@ -8,8 +8,100 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/colinwilliams91/total-recall/internal/config"
 	"github.com/colinwilliams91/total-recall/internal/hooks"
 )
+
+func TestWriteSplashHeaderContainsBrandAndVersion(t *testing.T) {
+	restore := zeroSplashDelays(t)
+	defer restore()
+
+	var buf bytes.Buffer
+	writeSplashHeader(&buf, "v1.2.3")
+
+	out := buf.String()
+	if !strings.Contains(out, "*** TOTAL RECALL v1.2.3 :: MEMORY SYSTEMS ***") {
+		t.Fatalf("expected brand + version header, got:\n%s", out)
+	}
+	if !strings.Contains(out, strings.Repeat("-", 40)) {
+		t.Fatalf("expected a rule under the header, got:\n%s", out)
+	}
+}
+
+func TestWriteSplashHeaderTypewriterIsTransparentAtZeroDelay(t *testing.T) {
+	// The typewriter reveal must not change the bytes written — zeroing the
+	// delays (as tests do) has to produce the identical output.
+	restore := zeroSplashDelays(t)
+	defer restore()
+
+	var buf bytes.Buffer
+	writeSplashHeader(&buf, "dev")
+
+	if strings.Count(buf.String(), "TOTAL RECALL") != 1 {
+		t.Fatalf("header should contain exactly one brand occurrence, got:\n%s", buf.String())
+	}
+}
+
+func TestWriteBootStepAlignsStatusColumn(t *testing.T) {
+	restore := zeroSplashDelays(t)
+	defer restore()
+
+	var buf bytes.Buffer
+	writeBootStep(&buf, "checking memory db", "OK")
+	writeBootStep(&buf, "loading concept registry", "OK")
+
+	lines := strings.Split(strings.TrimRight(buf.String(), "\n"), "\n")
+	if len(lines) != 2 {
+		t.Fatalf("expected 2 boot lines, got %d:\n%s", len(lines), buf.String())
+	}
+	// Every status must start at the same column so the statuses stack.
+	var statusCols []int
+	for _, line := range lines {
+		statusCols = append(statusCols, strings.LastIndex(line, " OK"))
+	}
+	if statusCols[0] != statusCols[1] {
+		t.Fatalf("status columns misaligned: %v (%v)", statusCols, lines)
+	}
+	if statusCols[0] != bootStatusColumn {
+		t.Fatalf("expected status at column %d, got %d:\n%s", bootStatusColumn, statusCols[0], lines)
+	}
+}
+
+func TestWriteBootStepLongLabelKeepsOneDot(t *testing.T) {
+	restore := zeroSplashDelays(t)
+	defer restore()
+
+	var buf bytes.Buffer
+	writeBootStep(&buf, "a very long step label that overruns the leader slot", "OK")
+
+	if out := buf.String(); !strings.HasSuffix(out, ". OK\n") {
+		t.Fatalf("expected a single-dot leader between label and status, got:\n%s", out)
+	}
+}
+
+func TestAiProviderStatusEchoesModel(t *testing.T) {
+	cfg := config.DefaultUserConfig()
+	cfg.AI.Provider = "anthropic"
+	cfg.AI.Model = "claude-sonnet-4"
+	if got := aiProviderStatus(&cfg); got != "anthropic / claude-sonnet-4" {
+		t.Fatalf("aiProviderStatus = %q, want provider/model echo", got)
+	}
+
+	cfg.AI.Model = ""
+	if got := aiProviderStatus(&cfg); got != "anthropic" {
+		t.Fatalf("aiProviderStatus with empty model = %q, want provider alone", got)
+	}
+}
+
+// zeroSplashDelays zeroes the splash reveal pauses so tests run instantly,
+// and returns a restore func (the package vars are plain stub points, in the
+// same spirit as osExit).
+func zeroSplashDelays(t *testing.T) func() {
+	t.Helper()
+	oldType, oldDot := typeDelay, dotDelay
+	typeDelay, dotDelay = 0, 0
+	return func() { typeDelay, dotDelay = oldType, oldDot }
+}
 
 func TestPostCommitHookScriptContainsSentinel(t *testing.T) {
 	script := buildPostCommitHookScript("/usr/local/bin/torec")
