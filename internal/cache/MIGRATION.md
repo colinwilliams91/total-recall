@@ -44,6 +44,24 @@ EXISTS concepts` is a no-op (the prior table already exists), the new
 tables are created but unlinkable, and the application will misbehave.
 Hence the teardown requirement.
 
+## Non-teardown: WAL journal mode
+
+`cache.Open()`'s DSN now includes `_pragma=journal_mode(WAL)` alongside the
+foreign-keys pragma. WAL is the one store-level change that converts an
+existing `memory.db` automatically: the mode is persisted in the DB file
+header on first open of the new build, so prior databases switch on their
+next open — no data migration, no manual reset, no `ALTER`, and no teardown.
+
+Two caveats worth knowing:
+
+- **Copy-without-`-wal`**: a `memory.db` copied mid-write without its `-wal`
+  companion loses the un-checkpointed tail (SQLite checkpoints on clean
+  close; the daemon drains and closes gracefully on `torec stop`). For a
+  local cache this is acceptable — copy the `-wal` file alongside the main
+  file, or copy while the daemon is stopped.
+- **Rollback**: removing the pragma is enough — SQLite checkpoints the `-wal`
+  on clean close, and new files default back to the rollback journal.
+
 ## Non-teardown: AUTOINCREMENT dropped from integer keys
 
 Every `INTEGER PRIMARY KEY AUTOINCREMENT` lost its keyword (rowid allocation

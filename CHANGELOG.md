@@ -10,6 +10,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `torec stats`: the learner's retention record, visible. A local, read-only
+  statistics view over the answered-question history — Streak (current + best,
+  by local calendar day; a skipped-only day breaks the run), accuracy
+  (Hit / answered) over last-7-days / last-30-days / all-time windows split
+  into Commit Questions vs Bonus Questions by origin, concepts covered with
+  lifetime Hit/Miss split and repository count, and the resurfacing loop's
+  outcomes (Bonus Offers served, Bonus Questions resolved, Hits among them,
+  answered-out / declined-out exit split). Computed entirely on the fly from
+  `memory.db` — zero network calls, no materialized stats state, works with
+  the daemon down, and a hash test pins that a stats run leaves the store
+  byte-identical. The store now opens in WAL journal mode (one additive DSN
+  pragma; existing files convert on next open) so the CLI's read-only
+  connection (`mode=ro` + `busy_timeout`) reads concurrently with a running
+  daemon's writes. Output renders through a named-role theme file seeded from
+  design-kit v1 truecolor values and degrades to plain text when piped or
+  `NO_COLOR` is set; a friendly first-day zero state renders on fresh
+  installs. No new daemon surface, no hooks, no config.
+
 - Spaced-repetition resurfacing: concepts with a past Hit come back once,
   as their Retention Interval elapses, as an opt-in bonus question on a later commit. A
   `resurfacing` scheduler table is seeded at answer time (same transaction as

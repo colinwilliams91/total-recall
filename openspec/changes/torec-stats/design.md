@@ -24,7 +24,7 @@ proposal.md — Why):
 
 - A read-only, zero-network, daemon-independent statistics command that can
   never corrupt or stall the daemon.
-- Output whose only branding-coupled part is one swappable palette file.
+- Output whose only design-kit-coupled part is one swappable palette file.
 
 **Non-Goals:**
 
@@ -39,7 +39,9 @@ One additive DSN pragma at `Open()`: `_pragma=journal_mode(WAL)`, placed
 exactly like the existing `_pragma=foreign_keys(1)`. WAL moves writes to a
 `-wal` side file and lets readers work concurrently with a writer (a
 background checkpoint merges the log back). The setting persists in the DB
-file header after first enable.
+file header after first enable. The decision itself — local introspection
+reads the store directly, bypassing the daemon thin-client convention — is
+recorded as ADR 0007 (see docs/adr/0007-local-introspection-reads-store-directly.md).
 
 The CLI stats path opens the same store read-only
 (`_pragma=mode(ro)` + a generous `busy_timeout` as belt-and-braces). The
@@ -70,7 +72,7 @@ streaks and windows (cheap at any realistic volume).
   longest historical run.
 - **Accuracy**: Hit / answered over 7d / 30d / all-time, split by the queued
   event payload's `origin` (`resurfaced` → Bonus Question, else Commit
-  Question). Skips and unresolved questions are excluded.
+  Question). Skips and unanswered questions are excluded.
 - **Concepts covered**: distinct registry slugs with ≥1 answered question,
   lifetime Hit/Miss split, distinct repositories among them. A display label,
   not a new concept — derivative of the pinned user-scoped concept identity.
@@ -81,11 +83,12 @@ streaks and windows (cheap at any realistic volume).
 ### D4 — Placeholder palette in one file
 
 A small `cmd/torec/theme.go` defines named roles (`accent`, `good`, `miss`,
-`muted`, `header`) holding throwaway ANSI values, plus a `plain` fallback
-selected when stdout is not a TTY or `NO_COLOR` is set (checked in that
-order). All stats rendering goes through the roles — never raw escapes — so
-the future UX kit replaces one file. No theming engine, no config keys: the
-placeholder values are explicitly *not* the brand.
+`muted`, `header`) holding ANSI values, plus a `plain` fallback selected when
+stdout is not a TTY or `NO_COLOR` is set (checked in that order). All stats
+rendering goes through the roles — never raw escapes — so a future
+design-kit replaces one file. No theming engine, no config keys: the
+palette values are seeded from design-kit v1 (truecolor), which keeps
+the file the single swap point for the future design-kit.
 
 ### D5 — Output layout
 
@@ -119,6 +122,13 @@ theme roles -> plain stdout -> exit 0
   lose at most the un-checkpointed tail (SQLite checkpoints on clean close;
   the daemon drains and closes gracefully). Acceptable for a local cache;
   noted in MIGRATION.md.
+- [The read-only stats connection leaves an empty `-wal`/`-shm` pair behind]
+  → unavoidable for any read-only reader of a WAL database (the reader
+  opens the shared-memory index). The files carry no data (the `-wal` is
+  zero bytes — the main file stays byte-identical, which is what the spec's
+  hash scenario pins), are recreated by every connection, and are never
+  deleted by the stats path: a concurrent daemon may own them. Stats state
+  (rows, events, schema, materialized snapshots) stays absent.
 - [Day-boundary semantics surprise someone in another timezone] → local
   midnight, documented in the design and visible in the spec scenario;
   travel-induced streak breaks are honest ones.
@@ -140,5 +150,5 @@ theme roles -> plain stdout -> exit 0
 ## Open Questions
 
 - Exact placeholder ANSI values and section copy — intentionally deferred to
-  implementation with test-pinned defaults (the branding kit replaces them
+  implementation with test-pinned defaults (the design-kit replaces them
   wholesale later).
