@@ -1,6 +1,6 @@
 ## Purpose
 
-Make the learner's retention record visible: a local, read-only `torec stats` view over the answered-question history (streak, accuracy by window and origin, concepts covered, resurfacing outcomes) that works with or without the daemon, never touches the network, and renders in a placeholder-themed plain-stdout format ready for later branding.
+Make the learner's retention record visible: a local, read-only `torec stats` view over the answered-question history (streak, accuracy by window and origin, concepts covered, resurfacing outcomes) that works with or without the daemon, never touches the network, and renders in a placeholder-themed plain-stdout format ready for a future design-kit.
 
 ## ADDED Requirements
 
@@ -38,7 +38,7 @@ The streak SHALL be the number of consecutive calendar days (local time) ending 
 - **THEN** the streak counts only the days with answers — a skipped-only day breaks the run
 
 ### Requirement: Accuracy is reported over three fixed windows split by origin
-The accuracy SHALL be Hit / answered questions over three labeled windows — last 7 days, last 30 days, all time — split into Commit Questions and Bonus Questions by the question's queued-event origin marker (`resurfaced` vs none). Questions skipped or left unresolved are not Answered and SHALL NOT count toward accuracy.
+The accuracy SHALL be Hit / answered questions over three labeled windows — last 7 days, last 30 days, all time — split into Commit Questions and Bonus Questions by the question's queued-event origin marker (`resurfaced` vs none). Questions skipped or never answered are not Answered and SHALL NOT count toward accuracy.
 
 #### Scenario: Origin split reflects resurfaced provenance
 - **WHEN** the user answered 10 commit questions (8 Hit) and 2 Bonus Questions (1 Hit) in the last 7 days
@@ -66,7 +66,7 @@ When no answered history exists, `torec stats` SHALL render a friendly empty sta
 - **THEN** the zero-state view renders and the command exits 0
 
 ### Requirement: Output renders plain stdout with a placeholder palette that degrades
-The output SHALL be plain stdout in the `torec config --show` house style (aligned sections, no TUI), colored through a placeholder palette of named roles (accent, good, miss, muted, header). When stdout is not a TTY or `NO_COLOR` is set, output SHALL be plain text with no ANSI sequences. The palette SHALL be confined to a single theme file so future branding replaces it wholesale.
+The output SHALL be plain stdout in the `torec config --show` house style (aligned sections, no TUI), colored through a placeholder palette of named roles (accent, good, miss, muted, header). When stdout is not a TTY or `NO_COLOR` is set, output SHALL be plain text with no ANSI sequences. The palette SHALL be confined to a single theme file so a future design-kit replaces it wholesale.
 
 #### Scenario: Piped output degrades to plain text
 - **WHEN** `torec stats` output is piped to another command

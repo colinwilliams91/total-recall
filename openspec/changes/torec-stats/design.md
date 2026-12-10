@@ -24,7 +24,7 @@ proposal.md — Why):
 
 - A read-only, zero-network, daemon-independent statistics command that can
   never corrupt or stall the daemon.
-- Output whose only branding-coupled part is one swappable palette file.
+- Output whose only design-kit-coupled part is one swappable palette file.
 
 **Non-Goals:**
 
@@ -72,7 +72,7 @@ streaks and windows (cheap at any realistic volume).
   longest historical run.
 - **Accuracy**: Hit / answered over 7d / 30d / all-time, split by the queued
   event payload's `origin` (`resurfaced` → Bonus Question, else Commit
-  Question). Skips and unresolved questions are excluded.
+  Question). Skips and unanswered questions are excluded.
 - **Concepts covered**: distinct registry slugs with ≥1 answered question,
   lifetime Hit/Miss split, distinct repositories among them. A display label,
   not a new concept — derivative of the pinned user-scoped concept identity.

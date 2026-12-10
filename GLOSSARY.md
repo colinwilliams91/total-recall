@@ -53,6 +53,9 @@ The user as seen through recorded Question outcomes — the evidence base the pe
 **Miss**:
 The incorrect outcome of an Answered Question, tallied per linked concept through the provenance join. Misses drive Focus Concept ranking.
 
+**Accuracy**:
+The Hit/answered ratio over a window of Answered Questions — a derivative of the Hit and Answered counts, never a separately recorded metric. The stats view renders it as the "Answered (Hit / total)" block, split by Commit Question and Bonus Question origin.
+
 **Hit**:
 The correct outcome of an Answered Question, tallied per linked concept through the provenance join.
 

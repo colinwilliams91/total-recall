@@ -50,7 +50,7 @@ type AnsweredAccuracy struct {
 }
 
 // AccuracyWindow is one window's answered/Hit counts, split by origin.
-// Skipped and unresolved questions never enter a window.
+// Skips and unanswered questions never enter a window.
 type AccuracyWindow struct {
 	CommitAnswered int
 	CommitHit      int
