@@ -39,7 +39,9 @@ One additive DSN pragma at `Open()`: `_pragma=journal_mode(WAL)`, placed
 exactly like the existing `_pragma=foreign_keys(1)`. WAL moves writes to a
 `-wal` side file and lets readers work concurrently with a writer (a
 background checkpoint merges the log back). The setting persists in the DB
-file header after first enable.
+file header after first enable. The decision itself — local introspection
+reads the store directly, bypassing the daemon thin-client convention — is
+recorded as ADR 0007 (see docs/adr/0007-local-introspection-reads-store-directly.md).
 
 The CLI stats path opens the same store read-only
 (`_pragma=mode(ro)` + a generous `busy_timeout` as belt-and-braces). The
@@ -83,10 +85,10 @@ streaks and windows (cheap at any realistic volume).
 A small `cmd/torec/theme.go` defines named roles (`accent`, `good`, `miss`,
 `muted`, `header`) holding ANSI values, plus a `plain` fallback selected when
 stdout is not a TTY or `NO_COLOR` is set (checked in that order). All stats
-rendering goes through the roles — never raw escapes — so the future UX kit
-replaces one file. No theming engine, no config keys: the palette values are
-seeded from design-kit v1 (truecolor), which keeps the file the single swap
-point for the branding kit.
+rendering goes through the roles — never raw escapes — so a future
+design-kit replaces one file. No theming engine, no config keys: the
+palette values are seeded from design-kit v1 (truecolor), which keeps
+the file the single swap point for the future design-kit.
 
 ### D5 — Output layout
 
@@ -148,5 +150,5 @@ theme roles -> plain stdout -> exit 0
 ## Open Questions
 
 - Exact placeholder ANSI values and section copy — intentionally deferred to
-  implementation with test-pinned defaults (the branding kit replaces them
+  implementation with test-pinned defaults (the design-kit replaces them
   wholesale later).

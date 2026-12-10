@@ -7,7 +7,7 @@ import (
 )
 
 // Theme palette for the stats view — seeded from design-kit v1 (truecolor).
-// This file is the single swap point for the future branding kit: every
+// This file is the single swap point for the future design-kit: every
 // stats render goes through the named roles below, never raw escapes.
 //
 // Roles in use (v1):

@@ -8,7 +8,7 @@
 
 ## 2. Presentation
 
-- [x] 2.1 Create `cmd/torec/theme.go` with the placeholder palette (named roles accent/good/miss/muted/header, throwaway ANSI values) and degradation rules (non-TTY or `NO_COLOR` → plain) — verify with model-isolation tests: colored under TTY, escape-free when piped or `NO_COLOR` set
+- [x] 2.1 Create `cmd/torec/theme.go` with the placeholder palette (named roles accent/good/miss/muted/header, ANSI values seeded from design-kit v1) and degradation rules (non-TTY or `NO_COLOR` → plain) — verify with model-isolation tests: colored under TTY, escape-free when piped or `NO_COLOR` set
 - [x] 2.2 Implement the `torec stats` command wiring (Cobra command, opens the store read-only, renders the D5 layout: Streak line, Answered block with windows + origin split, Concepts line, Retention line) — verify with `bytes.Buffer` rendering tests pinning section copy and values against seeded stores
 
 ## 3. Edge states

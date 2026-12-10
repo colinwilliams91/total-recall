@@ -232,7 +232,8 @@ func (s *Store) SetResurfacingEnabled(enabled bool) {
 // memory.db files convert on their next open with no data migration. This is
 // what lets the stats path (and any future local introspection) read while
 // the daemon writes; the daemon's exactly-once dequeue semantics ride
-// SetMaxOpenConns(1), not the journal mode, and are untouched.
+// SetMaxOpenConns(1), not the journal mode, and are untouched. The decision
+// to read the store directly instead of via a daemon endpoint is ADR 0007.
 func memoryDSN(path string) string {
 	return path + "?_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)"
 }

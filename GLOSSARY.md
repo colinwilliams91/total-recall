@@ -59,6 +59,9 @@ The correct outcome of an Answered Question, tallied per linked concept through 
 **Streak**:
 A run of consecutive local-calendar days, ending today or yesterday, each containing at least one Answered Question; a skipped-only day breaks the run. The best Streak is the longest such run over all history.
 
+**Covered**:
+A concept with at least one Answered Question for the Learner, counted across Working Surfaces (ADR 0004) — the stats view's covered count names distinct concepts in this state. Hit and Miss flags may overlap: a Covered concept can carry both.
+
 **Selection**:
 One user pick: the (Question, Choice) pair recorded when a user answers. A multi-select Question yields multiple Selections; skipping yields none.
 _Avoid_: answer, submission (for completed picks)
@@ -80,6 +83,10 @@ The mechanism that brings a concept back once through the normal ask session: a 
 
 **Eligible**:
 A concept whose resurfacing row exists and has not exited: seeded only by a Hit, user-scoped, so a concept seeded in one repo can come due on a commit in another.
+
+**Retention**:
+The stats line naming the resurfacing loop's outcome summary — Bonus Offers served, Bonus Questions Resolved, and the exited split. Distinct from the Retention Interval, which is the schedule that makes concepts due.
+_Avoid_: reading the Retention line as anything about the schedule
 
 **Retention Interval**:
 The flat schedule that sets when a resurfacing-eligible concept comes due, keyed by the Difficulty Level its question was answered at, with no growth on re-offers. Auxiliary scheduling, not a difficulty system.
@@ -104,6 +111,10 @@ _Avoid_: "commit question" as a second question type
 **Bonus Question**:
 The fresh question synthesized about a due concept when a Bonus Offer is accepted — concept-level framing with no commit context, delivered through the normal question flow. One term: "resurfaced" is this question's origin marking, not a second question type.
 _Avoid_: "resurfaced question" as a separate term
+
+**Resolved**:
+A Bonus Question is Resolved once answered or skipped — the same resolution the answered-out Exit recognizes, and the count the stats Retention line reports. Distinct from the difficulty Resolution, which is one resolver call's outcome.
+_Avoid_: bare "resolved" for the difficulty outcome
 
 **Knowledge-Retention Bonus**:
 The user-facing framing for a Bonus Offer and its Bonus Question — how the ask session presents the pair to the user. One framing phrase, not a third term: engine-side language still says Bonus Offer and Bonus Question.
