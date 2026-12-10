@@ -24,9 +24,9 @@ marketing (GTM.md Wave B, workstream `10-opsx-e`).
   it works with the daemon down, and while it runs (the #56 principle applied
   to stats).
 - **Placeholder color palette** — all stats rendering goes through a small
-  named-role theme file (accent / good / miss / muted / header) with
-  throwaway ANSI values; output degrades to plain text when piped or
-  `NO_COLOR` is set. Branding later swaps one file.
+  named-role theme file (accent / good / miss / muted / header) with ANSI
+  values seeded from design-kit v1; output degrades to plain text when
+  piped or `NO_COLOR` is set. The design-kit later swaps one file.
 - **Zero state** — a friendly empty view on fresh installs (no answered
   history yet), designed to also serve as the "day 1" demo shot.
 
