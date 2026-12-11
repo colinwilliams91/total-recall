@@ -58,6 +58,10 @@ The retention line SHALL report: Bonus Offers served, Bonus Questions resolved, 
 - **WHEN** 7 bonus offers were served, 4 resolved (3 Hit), and 1 concept exited declined-out
 - **THEN** the retention line reports 7 served, 4 resolved (3 Hit), and the exited split 4 answered-out / 1 declined-out
 
+#### Scenario: Pre-resurfacing store reads zero retention
+- **WHEN** `torec stats` runs against a `memory.db` created before the resurfacing table existed (the read-only path never creates schema)
+- **THEN** the retention line reports zero served, resolved, and exits, and the rest of the view renders normally — no raw SQL error
+
 ### Requirement: Zero state renders a friendly first-day view
 When no answered history exists, `torec stats` SHALL render a friendly empty state (no streak, no accuracy rows, an invitation to make the first commit) rather than zeros, an error, or an empty screen.
 

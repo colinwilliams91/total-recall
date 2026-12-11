@@ -383,13 +383,28 @@ type retentionTotals struct {
 func (s *Store) retentionTotals(ctx context.Context) (retentionTotals, error) {
 	var out retentionTotals
 
-	row := s.db.QueryRowContext(ctx, `
+	// A store written before the resurfacing feature has no resurfacing
+	// table, and this read-only path never creates schema. The retention
+	// line degrades to zero rather than failing the whole view: the
+	// table's CREATE TABLE IF NOT EXISTS is the documented non-teardown
+	// exception (MIGRATION.md), so a pre-resurfacing store plus a stats
+	// run is a supported state — the daemon's next Open() brings the
+	// table, and the loop's counts, to life.
+	var hasResurfacing bool
+	if err := s.db.QueryRowContext(ctx,
+		`SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='resurfacing')`,
+	).Scan(&hasResurfacing); err != nil {
+		return out, fmt.Errorf("checking resurfacing table: %w", err)
+	}
+	if hasResurfacing {
+		row := s.db.QueryRowContext(ctx, `
 SELECT COALESCE(SUM(resurfaced_count), 0),
        COALESCE(SUM(CASE WHEN exit_reason = ? THEN 1 ELSE 0 END), 0),
        COALESCE(SUM(CASE WHEN exit_reason = ? THEN 1 ELSE 0 END), 0)
 FROM resurfacing`, ExitAnsweredOut, ExitDeclinedOut)
-	if err := row.Scan(&out.served, &out.answeredOut, &out.declinedOut); err != nil {
-		return out, fmt.Errorf("querying resurfacing totals: %w", err)
+		if err := row.Scan(&out.served, &out.answeredOut, &out.declinedOut); err != nil {
+			return out, fmt.Errorf("querying resurfacing totals: %w", err)
+		}
 	}
 
 	skipRows, err := s.db.QueryContext(ctx, `

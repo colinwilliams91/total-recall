@@ -2753,6 +2753,46 @@ func TestOpenReadOnlyMissingStoreIsNotExist(t *testing.T) {
 	}
 }
 
+// TestStatsSnapshotPreResurfacingStoreDegradesToZeroRetention pins the
+// graceful degradation for a pre-resurfacing store: the read-only path
+// never creates schema, so a memory.db from before the retention loop
+// existed has no resurfacing table — stats must still render (retention
+// zero, everything else live) rather than fail with a raw SQL error.
+// The daemon's next Open() creates the table and the line goes live.
+func TestStatsSnapshotPreResurfacingStoreDegradesToZeroRetention(t *testing.T) {
+	s := setupCache(t)
+	now := time.Now()
+	seedAnswered(t, s, "/repo/test", "main", "answered question", true,
+		[]cache.ConceptRef{{Slug: "pre_resurfacing_concept", Weight: 0.9}}, "", now)
+	s.Close()
+
+	db := openRawDB(t)
+	if _, err := db.Exec(`DROP TABLE resurfacing`); err != nil {
+		t.Fatalf("dropping resurfacing table: %v", err)
+	}
+
+	ro, err := cache.OpenReadOnly()
+	if err != nil {
+		t.Fatalf("OpenReadOnly: %v", err)
+	}
+	defer ro.Close()
+
+	snap, err := ro.StatsSnapshot(context.Background(), now)
+	if err != nil {
+		t.Fatalf("StatsSnapshot against a pre-resurfacing store: %v", err)
+	}
+	if snap.Retention != (cache.RetentionOutcomes{}) {
+		t.Fatalf("expected zero retention outcomes, got %+v", snap.Retention)
+	}
+	if !snap.HasHistory() {
+		t.Fatal("expected the answered history to still drive the view")
+	}
+	if snap.StreakCurrent != 1 || snap.StreakBest != 1 {
+		t.Fatalf("expected the streak to survive the degradation, got current=%d best=%d",
+			snap.StreakCurrent, snap.StreakBest)
+	}
+}
+
 // wantSnapshot is one table case's expected StatsSnapshot, asserted field by
 // field so a failing case names which metric drifted.
 type wantSnapshot struct {

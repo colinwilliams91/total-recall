@@ -23,6 +23,11 @@ a brand-new table only — no existing table is reshaped — so its
 `CREATE TABLE IF NOT EXISTS` migrates cleanly against any prior `memory.db`.
 No manual reset is required for that addition.
 
+One read-only edge rides on that exception: `torec stats` never creates
+schema, so a run against a pre-resurfacing `memory.db` — before the daemon's
+first `Open()` has created the table — reads the retention line as zero
+instead of erroring; the rest of the view renders normally.
+
 There is no incremental migration path. A stale `concepts` table that still
 carries the prose-only shape (no `slug` column) must be torn down: the new
 build's sightings inserts reference `concepts.slug`, which cannot exist in

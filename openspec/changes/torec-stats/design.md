@@ -134,6 +134,11 @@ theme roles -> plain stdout -> exit 0
   travel-induced streak breaks are honest ones. Day stepping anchors local
   noon so zones whose transition falls at midnight (the spring gap skips
   00:00 itself — Havana, Haiti, Chile) still step exactly one calendar day.
+- [A pre-resurfacing store is read by stats before the daemon has run] →
+  the retention line degrades to zero instead of failing the view:
+  `resurfacing` is the documented non-teardown exception (MIGRATION.md), so
+  that store state is supported; the daemon's next `Open()` creates the
+  table and the line goes live.
 - [Aggregation cost on huge histories] → a few indexed scans over
   answered events; realistic volumes are thousands of rows over years —
   negligible. If it ever matters, the fast-follow is a materialized
