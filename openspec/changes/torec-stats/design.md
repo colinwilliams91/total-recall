@@ -72,7 +72,9 @@ streaks and windows (cheap at any realistic volume).
   longest historical run.
 - **Accuracy**: Hit / answered over 7d / 30d / all-time, split by the queued
   event payload's `origin` (`resurfaced` → Bonus Question, else Commit
-  Question). Skips and unanswered questions are excluded.
+  Question). Skips and unanswered questions are excluded. The windows are
+  rolling spans measured from now, exclusive of the exact cutoff instant —
+  the last 7×24 hours — which the "Last 7 days" label renders.
 - **Concepts covered**: distinct registry slugs with ≥1 answered question,
   lifetime Hit/Miss split, distinct repositories among them. A display label,
   not a new concept — derivative of the pinned user-scoped concept identity.

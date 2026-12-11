@@ -3030,6 +3030,36 @@ func TestStatsSnapshotMetricScenarios(t *testing.T) {
 	}
 }
 
+// TestStatsSnapshotWindowBoundaryExclusive pins the rolling-window
+// boundary: the windows are spans measured from now and exclusive of the
+// exact cutoff instant (t.After) — an answer exactly 7 or 30 days back is
+// the first one outside — so the "Last 7 days" label means the last 7×24
+// hours, not a calendar-aligned week. The backdate round-trip truncates
+// to whole seconds, which only ever moves an instant earlier, so the
+// exact-cutoff seeds stay deterministically on the excluded side.
+func TestStatsSnapshotWindowBoundaryExclusive(t *testing.T) {
+	s := setupCache(t)
+	now := time.Now()
+
+	seedAnswered(t, s, "/repo/test", "main", "inside the 7-day window", true, nil, "", now.AddDate(0, 0, -6))
+	seedAnswered(t, s, "/repo/test", "main", "exactly on the 7-day cutoff", true, nil, "", now.AddDate(0, 0, -7))
+	seedAnswered(t, s, "/repo/test", "main", "exactly on the 30-day cutoff", true, nil, "", now.AddDate(0, 0, -30))
+
+	snap, err := s.StatsSnapshot(context.Background(), now)
+	if err != nil {
+		t.Fatalf("StatsSnapshot: %v", err)
+	}
+	if got := snap.Answered.Windows[cache.Window7Days]; got != (cache.AccuracyWindow{CommitAnswered: 1, CommitHit: 1}) {
+		t.Fatalf("7-day window: got %+v, want only the answer inside the cutoff (the exact-cutoff answer excluded)", got)
+	}
+	if got := snap.Answered.Windows[cache.Window30Days]; got != (cache.AccuracyWindow{CommitAnswered: 2, CommitHit: 2}) {
+		t.Fatalf("30-day window: got %+v, want the 7-day-cutoff answer kept and the 30-day-cutoff answer excluded", got)
+	}
+	if got := snap.Answered.Windows[cache.WindowAllTime]; got != (cache.AccuracyWindow{CommitAnswered: 3, CommitHit: 3}) {
+		t.Fatalf("all-time window: got %+v, want every answer", got)
+	}
+}
+
 // TestStatsSnapshotEmptyHistory pins the zero-state gate: a store with only
 // unanswered questions reports no history.
 func TestStatsSnapshotEmptyHistory(t *testing.T) {

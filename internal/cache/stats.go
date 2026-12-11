@@ -152,6 +152,10 @@ func OpenReadOnly() (*Store, error) {
 func (s *Store) StatsSnapshot(ctx context.Context, now time.Time) (StatsSnapshot, error) {
 	var snap StatsSnapshot
 
+	// The accuracy windows are rolling spans measured from now, exclusive
+	// at the boundary (the t.After checks below): an answer exactly
+	// cutoff-ago is the first excluded one, so the "Last 7 days" label
+	// means the last 7×24 hours, not a calendar-aligned week.
 	cutoff7 := now.AddDate(0, 0, -7)
 	cutoff30 := now.AddDate(0, 0, -30)
 
@@ -161,6 +165,12 @@ func (s *Store) StatsSnapshot(ctx context.Context, now time.Time) (StatsSnapshot
 	// One scan over the answered history covers the streak, the three
 	// windows, the origin split, the distinct repos, and the retention
 	// resolved/Hit counts (the resurfaced-origin slice of the same rows).
+	// The queued-events join assumes exactly one 'queued' row per
+	// question: SaveQuestionWithResolution writes the question and its
+	// single queued event in one transaction, and no path re-queues a
+	// claimed question, so the join never fans out. If that schema ever
+	// loosens, this scan — and the skipped scan in retentionTotals —
+	// would double-count silently.
 	rows, err := s.db.QueryContext(ctx, `
 SELECT e.occurred_at, q.repo, qe.payload, `+questionCorrectnessSQL+`
 FROM questions q
@@ -412,6 +422,8 @@ FROM resurfacing`, ExitAnsweredOut, ExitDeclinedOut)
 		}
 	}
 
+	// The queued-events join carries the same one-row-per-question
+	// assumption as the answered scan above.
 	skipRows, err := s.db.QueryContext(ctx, `
 SELECT qe.payload
 FROM questions q
