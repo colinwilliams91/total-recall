@@ -17,20 +17,21 @@ func statsCmd() *cobra.Command {
 		Use:   "stats",
 		Short: "Show your learner statistics: streak, accuracy, concepts covered, retention",
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return runStats(os.Stdout)
+			return runStats(cmd.OutOrStdout())
 		},
 	}
 }
 
-// runStats renders the learner statistics view to w. It opens memory.db
-// read-only (no daemon contact, no writes, zero network) and computes
-// everything on the fly; a store with no answered history — or no store file
-// at all — renders the friendly zero state and exits successfully.
+// runStats renders the learner statistics view to w, themed for that
+// stream. It opens memory.db read-only (no daemon contact, no writes,
+// zero network) and computes everything on the fly; a store with no
+// answered history — or no store file at all — renders the friendly zero
+// state and exits successfully.
 func runStats(w io.Writer) error {
 	ro, err := cache.OpenReadOnly()
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
-			renderStatsZero(w, stdoutTheme())
+			renderStatsZero(w, themeFor(w))
 			return nil
 		}
 		return fmt.Errorf("opening memory store: %w", err)
@@ -42,11 +43,11 @@ func runStats(w io.Writer) error {
 		return fmt.Errorf("computing stats: %w", err)
 	}
 	if !snap.HasHistory() {
-		renderStatsZero(w, stdoutTheme())
+		renderStatsZero(w, themeFor(w))
 		return nil
 	}
 
-	renderStats(w, snap, stdoutTheme())
+	renderStats(w, snap, themeFor(w))
 	return nil
 }
 

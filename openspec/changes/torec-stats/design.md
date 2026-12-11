@@ -84,7 +84,7 @@ streaks and windows (cheap at any realistic volume).
 
 A small `cmd/torec/theme.go` defines named roles (`accent`, `good`, `miss`,
 `muted`, `header`) holding ANSI values, plus a `plain` fallback selected when
-stdout is not a TTY or `NO_COLOR` is set (checked in that order). All stats
+the output stream is not a TTY or `NO_COLOR` is set (checked in that order). All stats
 rendering goes through the roles — never raw escapes — so a future
 design-kit replaces one file. No theming engine, no config keys: the
 palette values are seeded from design-kit v1 (truecolor), which keeps

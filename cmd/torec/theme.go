@@ -1,6 +1,7 @@
 package main
 
 import (
+	"io"
 	"os"
 
 	"golang.org/x/term"
@@ -24,8 +25,8 @@ import (
 // #071311 — Void is a background role (`48;2;…`) held for a full-screen UI,
 // never stats stdout.
 //
-// Degradation: when stdout is not a TTY or NO_COLOR is set, every role
-// degrades to plain text (no ANSI sequences at all).
+// Degradation: when the output stream is not a TTY or NO_COLOR is set,
+// every role degrades to plain text (no ANSI sequences at all).
 
 // theme carries the escape sequences for the palette's named roles. A plain
 // theme has empty sequences everywhere except reset ("").
@@ -65,7 +66,7 @@ func plainTheme() theme {
 	}
 }
 
-// selectTheme picks the palette for stdout: the non-TTY check first, then
+// selectTheme picks the palette for a stream: the non-TTY check first, then
 // NO_COLOR — either way the output is escape-free plain text.
 func selectTheme(isTTY bool) theme {
 	if !isTTY || os.Getenv("NO_COLOR") != "" {
@@ -74,7 +75,13 @@ func selectTheme(isTTY bool) theme {
 	return colorizedTheme()
 }
 
-// stdoutTheme selects the palette for the real stdout stream.
-func stdoutTheme() theme {
-	return selectTheme(term.IsTerminal(int(os.Stdout.Fd())))
+// themeFor selects the palette for the stream actually being rendered: a
+// writer that is not a terminal file (a bytes.Buffer, a cobra-captured
+// pipe) never colorizes, so ANSI codes cannot leak into redirected output
+// — NO_COLOR then governs only the real terminal case.
+func themeFor(w io.Writer) theme {
+	if f, ok := w.(*os.File); ok {
+		return selectTheme(term.IsTerminal(int(f.Fd())))
+	}
+	return selectTheme(false)
 }

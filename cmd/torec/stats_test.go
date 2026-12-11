@@ -70,13 +70,26 @@ func TestSelectThemeNoColorRespected(t *testing.T) {
 	}
 }
 
-// TestStdoutThemeInTestProcess pins the real-stdout path: go test's stdout
-// is piped (not a TTY), so the degradation must engage exactly as it would
-// in a CI/piped environment.
-func TestStdoutThemeInTestProcess(t *testing.T) {
+// TestThemeForNonFileWriterIsPlain pins the writer-aware selection: a
+// buffer — or any captured pipe — can never receive escapes, even with
+// NO_COLOR unset. The theme follows the rendered stream, not the process
+// stdout, so future cobra-level capture cannot leak ANSI codes.
+func TestThemeForNonFileWriterIsPlain(t *testing.T) {
 	t.Setenv("NO_COLOR", "")
-	if stdoutTheme() != plainTheme() {
-		t.Fatal("expected the plain palette for a non-TTY stdout")
+	var buf bytes.Buffer
+	if themeFor(&buf) != plainTheme() {
+		t.Fatal("expected the plain palette for a non-file writer")
+	}
+}
+
+// TestThemeForRealStdoutFollowsItsTTYState pins the file path: go test's
+// stdout is piped (not a TTY), so the real file selects plain exactly as
+// it would in a CI/piped environment — and a terminal run would select
+// the truecolor roles.
+func TestThemeForRealStdoutFollowsItsTTYState(t *testing.T) {
+	t.Setenv("NO_COLOR", "")
+	if themeFor(os.Stdout) != plainTheme() {
+		t.Fatal("expected the plain palette for go test's piped stdout")
 	}
 }
 
