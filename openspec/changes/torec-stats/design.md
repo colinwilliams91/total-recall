@@ -131,7 +131,9 @@ theme roles -> plain stdout -> exit 0
   (rows, events, schema, materialized snapshots) stays absent.
 - [Day-boundary semantics surprise someone in another timezone] → local
   midnight, documented in the design and visible in the spec scenario;
-  travel-induced streak breaks are honest ones.
+  travel-induced streak breaks are honest ones. Day stepping anchors local
+  noon so zones whose transition falls at midnight (the spring gap skips
+  00:00 itself — Havana, Haiti, Chile) still step exactly one calendar day.
 - [Aggregation cost on huge histories] → a few indexed scans over
   answered events; realistic volumes are thousands of rows over years —
   negligible. If it ever matters, the fast-follow is a materialized

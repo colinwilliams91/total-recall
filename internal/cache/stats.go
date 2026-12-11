@@ -277,7 +277,7 @@ func streaks(answeredDays map[string]bool, now time.Time) (current, best int) {
 	today := localDateKey(now)
 	probe := today
 	if !answeredDays[probe] {
-		probe = localDateKey(now.AddDate(0, 0, -1))
+		probe = prevDayKey(today)
 	}
 	for answeredDays[probe] {
 		current++
@@ -303,23 +303,35 @@ func streaks(answeredDays map[string]bool, now time.Time) (current, best int) {
 	return current, best
 }
 
-// nextDayKey / prevDayKey step between local calendar-day keys by way of a
-// parsed date at local noon — noon is DST-neutral, so ±1 day arithmetic
-// never lands on a 23/25-hour day boundary.
+// dayNoon parses a calendar-day key as local noon. Noon exists on every
+// real day — DST transitions never touch midday — so it is the safe anchor
+// for ±1-day arithmetic: parsing the key at midnight instead would, in
+// zones whose spring transition falls at 00:00 (Havana and peers skip
+// 00:00 itself), normalize the nonexistent instant back into the previous
+// day's 23:00 and fold the step onto the wrong day.
+func dayNoon(key string) (time.Time, error) {
+	return time.ParseInLocation("2006-01-02 15:04", key+" 12:00", time.Local)
+}
+
+// nextDayKey / prevDayKey step between local calendar-day keys by way of
+// the day's local noon — noon is DST-neutral, so ±1 day arithmetic never
+// lands on a 23/25-hour day boundary, and a midnight-gap transition
+// cannot fold a step back onto the same day. A malformed key passes
+// through unchanged rather than corrupting a streak walk.
 func nextDayKey(key string) string {
-	t, err := time.ParseInLocation("2006-01-02", key, time.Local)
+	noon, err := dayNoon(key)
 	if err != nil {
 		return key
 	}
-	return localDateKey(t.AddDate(0, 0, 1).In(time.Local))
+	return localDateKey(noon.AddDate(0, 0, 1))
 }
 
 func prevDayKey(key string) string {
-	t, err := time.ParseInLocation("2006-01-02", key, time.Local)
+	noon, err := dayNoon(key)
 	if err != nil {
 		return key
 	}
-	return localDateKey(t.AddDate(0, 0, -1).In(time.Local))
+	return localDateKey(noon.AddDate(0, 0, -1))
 }
 
 // conceptsCovered reads the distinct provenance slugs of answered questions
