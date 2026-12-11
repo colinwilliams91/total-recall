@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"time"
 )
 
@@ -111,9 +112,13 @@ const statsBusyTimeoutMillis = 5000
 // pragma. mode=ro makes write attempts fail at the connection level — the
 // stats path can never corrupt or mutate the store, even by accident. The
 // `file:` prefix is required for the URI mode parameter to reach SQLite (a
-// bare path has its query string stripped by the driver before open).
+// bare path has its query string stripped by the driver before open). The
+// path is percent-escaped because SQLite decodes `file:` URI segments: a
+// data directory containing %, ?, or # must not travel raw (a raw ? would
+// start the query, # the fragment, % a decoded byte).
 func statsDSN(path string) string {
-	return "file:" + path + "?mode=ro&_pragma=busy_timeout(" + fmt.Sprint(statsBusyTimeoutMillis) + ")"
+	escaped := strings.NewReplacer("%", "%25", "?", "%3F", "#", "%23").Replace(path)
+	return "file:" + escaped + "?mode=ro&_pragma=busy_timeout(" + fmt.Sprint(statsBusyTimeoutMillis) + ")"
 }
 
 // OpenReadOnly opens the existing memory store at the default path

@@ -69,6 +69,28 @@ func TestDayKeySteppingAcrossMidnightDST(t *testing.T) {
 	}
 }
 
+// TestStatsDSNEscapesURIReservedPath pins the read-only DSN's URI escaping:
+// SQLite percent-decodes `file:` path segments, so %, ?, and # in the data
+// directory must travel encoded — while ordinary paths stay byte-identical
+// to the unescaped form.
+func TestStatsDSNEscapesURIReservedPath(t *testing.T) {
+	query := "?mode=ro&_pragma=busy_timeout(" + fmt.Sprint(statsBusyTimeoutMillis) + ")"
+	tests := []struct {
+		path string
+		want string
+	}{
+		{"/home/u/.tr/memory.db", "file:/home/u/.tr/memory.db" + query},
+		{"/tmp/tr#tag/memory.db", "file:/tmp/tr%23tag/memory.db" + query},
+		{"/tmp/tr 100%/memory.db", "file:/tmp/tr 100%25/memory.db" + query},
+		{"/tmp/a?b/memory.db", "file:/tmp/a%3Fb/memory.db" + query},
+	}
+	for _, tc := range tests {
+		if got := statsDSN(tc.path); got != tc.want {
+			t.Errorf("statsDSN(%q) = %q, want %q", tc.path, got, tc.want)
+		}
+	}
+}
+
 // TestStreaksAcrossMidnightDST pins the streak walk across the midnight
 // gap: the best-run scan (nextDayKey) and the today-or-yesterday probe
 // (prevDayKey) must both step through the transition day. The probe

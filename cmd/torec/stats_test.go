@@ -3,6 +3,8 @@ package main
 import (
 	"bytes"
 	"context"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -215,5 +217,34 @@ func TestRunStatsMissingStoreRendersZeroState(t *testing.T) {
 	}
 	if !strings.Contains(buf.String(), "No answered questions yet.") {
 		t.Fatalf("expected the zero state, got:\n%s", buf.String())
+	}
+}
+
+// TestRunStatsSurvivesURIReservedDataDirectory pins the file: URI escaping
+// end to end: a data directory whose name carries # and % (both legal on
+// POSIX and Windows) must round-trip through the read-only DSN — SQLite
+// percent-decodes file: URI segments, so raw reserved bytes would fail the
+// open with a confusing error.
+func TestRunStatsSurvivesURIReservedDataDirectory(t *testing.T) {
+	weird := filepath.Join(t.TempDir(), "tr 100% #odd")
+	if err := os.Mkdir(weird, 0o750); err != nil {
+		t.Fatalf("creating the reserved-character data directory: %v", err)
+	}
+	t.Setenv("TR_HOME", weird)
+	t.Setenv("NO_COLOR", "1")
+
+	s, err := cache.Open()
+	if err != nil {
+		t.Fatalf("cache.Open: %v", err)
+	}
+	seedAnswered(t, s, "/repo/test", "main", "answered question", true, nil, "", time.Now())
+	s.Close()
+
+	var buf bytes.Buffer
+	if err := runStats(&buf); err != nil {
+		t.Fatalf("runStats against the reserved-character directory: %v", err)
+	}
+	if !strings.Contains(buf.String(), "Streak: 1 day") {
+		t.Fatalf("expected the rendered view, got:\n%s", buf.String())
 	}
 }
