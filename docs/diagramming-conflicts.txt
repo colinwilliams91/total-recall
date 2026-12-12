@@ -19,7 +19,7 @@ were removed from this log. Resolution notes:
    pipeline (pipeline.ExtractConcepts → cache.Save → recall.Synthesize →
    store.SaveQuestion → MCP ResourceUpdated + optional dispatcher), and the
    full route set is hooks, recall REST, alias REST, and the MCP server.
-   diagrams/architecture-event-propagation.mmd's "Reserved subsystem" block
+   docs/DIAGRAMS/architecture-event-propagation.mmd's "Reserved subsystem" block
    was rewritten as the live async-pipeline flow.
 2. Stale daemon-foundation design note (was: openspec/changes/daemon-foundation/
    design.md said serve was unimplemented). The change completed and moved to
@@ -46,7 +46,7 @@ Additional drift fixed in the 2026-11-20 audit pass (not in the original log):
   (POST /recall/answer, answer_index, MCP recall_next returning correct_index).
   Rewritten during the issue #33 schema normalization; see its "Canonical wire
   schema" section for the current shapes.
-- diagrams/architecture-event-propagation.mmd named the repo config file
+- docs/DIAGRAMS/architecture-event-propagation.mmd named the repo config file
   `.torec.yaml` — corrected to `.tr.yaml`.
 
 Still open (known, deliberate):
@@ -55,6 +55,6 @@ Still open (known, deliberate):
   a vision list, not a runtime claim; no conflict.
 - docs/ARCHITECTURE/DATA_MODEL/index.md was verified field-by-field against
   internal/cache/store.go CREATE TABLE statements during this audit and is
-  current. The rendered PNGs (diagrams/*.png, docs/ARCHITECTURE/DATA_MODEL/*.png)
+  current. The rendered PNGs (docs/DIAGRAMS/*.png, docs/ARCHITECTURE/DATA_MODEL/*.png)
   are generated binary assets and were not regenerated here; re-render them
   with the diagramming tooling when visuals next change.
