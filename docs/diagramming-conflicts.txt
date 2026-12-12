@@ -53,8 +53,8 @@ Still open (known, deliberate):
 
 - docs/ARCHITECTURE/MCP_ADAPTER.md is aspirational ("Something like:") — it is
   a vision list, not a runtime claim; no conflict.
-- docs/ARCHITECTURE/data_model/index.md was verified field-by-field against
+- docs/ARCHITECTURE/DATA_MODEL/index.md was verified field-by-field against
   internal/cache/store.go CREATE TABLE statements during this audit and is
-  current. The rendered PNGs (diagrams/*.png, docs/ARCHITECTURE/data_model/*.png)
+  current. The rendered PNGs (diagrams/*.png, docs/ARCHITECTURE/DATA_MODEL/*.png)
   are generated binary assets and were not regenerated here; re-render them
   with the diagramming tooling when visuals next change.
