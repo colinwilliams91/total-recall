@@ -195,8 +195,8 @@ WHERE q.status = 'answered'`)
 
 		origin := parseQueuedEventPayload(payload).Origin
 		w := &snap.Answered.Windows[WindowAllTime]
-		switch {
-		case origin == ResurfacedOrigin:
+		switch origin {
+		case ResurfacedOrigin:
 			w.BonusAnswered++
 			if correct != 0 {
 				w.BonusHit++

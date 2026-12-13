@@ -36,7 +36,10 @@ func runStats(w io.Writer) error {
 		}
 		return fmt.Errorf("opening memory store: %w", err)
 	}
-	defer ro.Close()
+	// Read-only handle — nothing to flush, so the close error is
+	// unactionable. Explicitly ignored for errcheck (project types stay
+	// out of its exclusion list, issue #67).
+	defer func() { _ = ro.Close() }()
 
 	snap, err := ro.StatsSnapshot(context.Background(), time.Now())
 	if err != nil {
