@@ -7,6 +7,7 @@ import (
 	"sync"
 
 	"github.com/charmbracelet/huh"
+	"github.com/charmbracelet/lipgloss"
 )
 
 // huh forms need hardening in accessible mode: huh's accessibility prompts
@@ -88,4 +89,18 @@ func newHuhForm(groups ...*huh.Group) *huh.Form {
 		f.WithInput(huhStdin)
 	}
 	return f
+}
+
+// confirmField builds the app's confirm prompts. huh centers the Yes/No
+// button row inside each field's rendered block, and each block is only as
+// wide as that field's own prompt text — so questions with different
+// description lengths put their buttons at different columns. Left
+// alignment pins every Yes/No pair to the column where the title and
+// description start.
+func confirmField(title, description string, value *bool) *huh.Confirm {
+	return huh.NewConfirm().
+		Title(title).
+		Description(description).
+		Value(value).
+		WithButtonAlignment(lipgloss.Left)
 }

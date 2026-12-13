@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/charmbracelet/huh"
+	"github.com/charmbracelet/lipgloss"
 	"github.com/colinwilliams91/total-recall/internal/config"
 	"github.com/colinwilliams91/total-recall/internal/hooks"
 )
@@ -101,6 +103,49 @@ func zeroSplashDelays(t *testing.T) func() {
 	oldType, oldDot := typeDelay, dotDelay
 	typeDelay, dotDelay = 0, 0
 	return func() { typeDelay, dotDelay = oldType, oldDot }
+}
+
+func TestConfirmFieldButtonColumnMatchesAcrossPrompts(t *testing.T) {
+	// The repo flow asks three confirms back to back with different
+	// description lengths; huh's default centering put each Yes/No pair at a
+	// different column (the misalignment reported in the repo TUI). confirmField
+	// left-aligns instead — every pair must start at the same column.
+	preCommit, commitMsg, prePush := true, false, false
+	fields := []*huh.Confirm{
+		confirmField("Enable pre-commit hook?",
+			"Triggers a recall check on every commit. Highest signal — runs most frequently.",
+			&preCommit),
+		confirmField("Enable commit-msg hook?",
+			"No-op on its own — pre-commit handles all recall dispatch on commit. Enable only to chain an existing commit-msg hook.",
+			&commitMsg),
+		confirmField("Enable pre-push hook?",
+			"Architecture-level recall across all commits in the push. Less frequent.",
+			&prePush),
+	}
+
+	var cols []int
+	for _, f := range fields {
+		f.WithWidth(80).WithKeyMap(huh.NewDefaultKeyMap())
+		view := f.View()
+
+		col := -1
+		for _, line := range strings.Split(view, "\n") {
+			if idx := strings.Index(line, "Yes"); idx >= 0 {
+				// ANSI sequences carry zero display width, so measuring the
+				// prefix with lipgloss.Width gives the true visual column.
+				col = lipgloss.Width(line[:idx])
+				break
+			}
+		}
+		if col < 0 {
+			t.Fatalf("no Yes button rendered in view:\n%s", view)
+		}
+		cols = append(cols, col)
+	}
+
+	if cols[0] != cols[1] || cols[1] != cols[2] {
+		t.Fatalf("Yes/No buttons misaligned across prompts: %v", cols)
+	}
 }
 
 func TestPostCommitHookScriptContainsSentinel(t *testing.T) {

@@ -194,10 +194,7 @@ func runInit() error {
 
 	form := newHuhForm(
 		huh.NewGroup(
-			huh.NewConfirm().
-				Title("🧠  Enable conversation analysis?").
-				Description(conversationAnalysisPrompt).
-				Value(&enableConversationAnalysis),
+			confirmField("🧠  Enable conversation analysis?", conversationAnalysisPrompt, &enableConversationAnalysis),
 		),
 	)
 
@@ -250,10 +247,9 @@ func runInitAutostart(out io.Writer, cfg *config.UserConfig) error {
 	var enableAutostart bool
 	form := newHuhForm(
 		huh.NewGroup(
-			huh.NewConfirm().
-				Title("🚀  Start the daemon automatically at login?").
-				Description("Keeps recall questions flowing across reboots without you running 'torec serve'.\n'torec stop' still works — autostart only kicks in again at the next login.").
-				Value(&enableAutostart),
+			confirmField("🚀  Start the daemon automatically at login?",
+				"Keeps recall questions flowing across reboots without you running 'torec serve'.\n'torec stop' still works — autostart only kicks in again at the next login.",
+				&enableAutostart),
 		),
 	)
 	if err := form.Run(); err != nil {
@@ -325,18 +321,15 @@ func runRepo() error {
 
 	hookForm := newHuhForm(
 		huh.NewGroup(
-			huh.NewConfirm().
-				Title("Enable pre-commit hook?").
-				Description("Triggers a recall check on every commit. Highest signal — runs most frequently.").
-				Value(&preCommit),
-			huh.NewConfirm().
-				Title("Enable commit-msg hook?").
-				Description("No-op on its own — pre-commit handles all recall dispatch on commit. Enable only to chain an existing commit-msg hook.").
-				Value(&commitMsg),
-			huh.NewConfirm().
-				Title("Enable pre-push hook?").
-				Description("Architecture-level recall across all commits in the push. Less frequent.").
-				Value(&prePush),
+			confirmField("Enable pre-commit hook?",
+				"Triggers a recall check on every commit. Highest signal — runs most frequently.",
+				&preCommit),
+			confirmField("Enable commit-msg hook?",
+				"No-op on its own — pre-commit handles all recall dispatch on commit. Enable only to chain an existing commit-msg hook.",
+				&commitMsg),
+			confirmField("Enable pre-push hook?",
+				"Architecture-level recall across all commits in the push. Less frequent.",
+				&prePush),
 		),
 	)
 
