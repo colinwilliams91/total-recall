@@ -44,8 +44,8 @@ file header after first enable. The decision itself — local introspection
 reads the store directly, bypassing the daemon thin-client convention — is
 recorded as ADR 0007 (see docs/adr/0007-local-introspection-reads-store-directly.md).
 
-The CLI stats path opens the same store read-only
-(`_pragma=mode(ro)` + a generous `busy_timeout` as belt-and-braces). The
+The CLI stats path opens the same store read-only (a `file:` URI with
+`mode=ro` + a generous `busy_timeout` as belt-and-braces). The
 daemon's write behavior is unchanged — WAL affects where writes land, not the
 exactly-once dequeue semantics, which are enforced by `SetMaxOpenConns(1)`
 inside the daemon's own connection pool and stay untouched.
