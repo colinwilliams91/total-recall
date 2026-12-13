@@ -55,6 +55,6 @@ Still open (known, deliberate):
   a vision list, not a runtime claim; no conflict.
 - docs/ARCHITECTURE/DATA_MODEL/index.md was verified field-by-field against
   internal/cache/store.go CREATE TABLE statements during this audit and is
-  current. The rendered PNGs (docs/DIAGRAMS/*.png, docs/ARCHITECTURE/DATA_MODEL/*.png)
-  are generated binary assets and were not regenerated here; re-render them
-  with the diagramming tooling when visuals next change.
+  current. The rendered PNGs for DATA_MODEL were deleted in the pre-release
+  docs prune and are not regenerated here; re-rendering is deferred until
+  the visuals are next regenerated.
