@@ -350,7 +350,9 @@ func runRepo() error {
 	if err := config.WriteRepoConfig(repoRoot, repoCfg); err != nil {
 		return fmt.Errorf("writing .tr.yaml: %w", err)
 	}
-	fmt.Printf("✓ Repo config saved to %s/.tr.yaml\n", repoRoot)
+	out := os.Stdout
+
+	writeBootStep(out, "repo config", filepath.Join(repoRoot, ".tr.yaml"))
 
 	installer := hooks.NewInstaller(repoRoot, hooksDir)
 	installed, err := installer.InstallEnabled(repoCfg.Hooks)
@@ -358,10 +360,17 @@ func runRepo() error {
 		return fmt.Errorf("installing hooks: %w", err)
 	}
 	if len(installed) == 0 {
-		fmt.Println("  No hooks enabled — skipping hook installation.")
+		writeBootStep(out, "hooks", "none enabled")
 	} else {
-		fmt.Printf("✓ Installed %d hook(s) into %s\n", len(installed), hooksDir)
-		fmt.Println("  Start the daemon with: torec serve")
+		for _, h := range installed {
+			status := "INSTALLED"
+			if h.Chained {
+				status = "INSTALLED (chained)"
+			}
+			writeBootStep(out, h.Name+" hook", status)
+		}
+		writeBootStep(out, "hooks dir", hooksDir)
+		writeBootStep(out, "daemon", "run 'torec serve'")
 	}
 
 	fmt.Println()
@@ -381,7 +390,7 @@ func runRepo() error {
 	if err := os.WriteFile(postCommitPath, []byte(buildPostCommitHookScript(selfPath)), 0o755); err != nil {
 		fmt.Printf("  ⚠  Could not install post-commit hook: %v\n", err)
 	} else {
-		fmt.Println("✓ Installed post-commit hook")
+		writeBootStep(out, "post-commit hook", "INSTALLED")
 	}
 
 	return nil
