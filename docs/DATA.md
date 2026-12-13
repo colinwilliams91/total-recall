@@ -8,7 +8,7 @@
 > Among participants who use AI, we find a stark divide in skill formation outcomes between high-scoring interaction patterns (65%-86% quiz score) vs low-scoring interaction patterns (24%-39% quiz score). *The high scorers* only asked AI conceptual questions instead of code generation or *asked for explanations to accompany generated code; these usage patterns demonstrate a high level of cognitive engagement.* [emphasis mine]
 > - Shen & Tamkin, [How AI Impacts Skill Formation](https://arxiv.org/pdf/2601.20245)
 
-> Together, our results suggest that the aggressive incorporation of AI into the workplace can have negative impacts on the professional development workers if they do not remain cognitatively [sic] engaged. Given time constraints and organizational pressures, junior developers or other professionals may rely on AI to complete tasks as fast as possible at the cost of real skill development. Furthermore, we found that the biggest difference in test scores is between the debugging questions. This suggests that as companies transition to more AI code writing with human supervision, humans may not possess the necessary skills to validate and debug AI-written code if their skill formation was inhibited by using AI in the first place.
+> Together, our results suggest that the *aggressive incorporation of AI* into the workplace *can have negative impacts on the professional development workers if they do not remain **cognitatively [sic] engaged***. Given time constraints and organizational pressures, junior developers or other professionals may rely on AI to complete tasks as fast as possible at the cost of real skill development. Furthermore, we found that the biggest difference in test scores is between the debugging questions. This suggests that as companies transition to more AI code writing with human supervision, humans may not possess the necessary skills to validate and debug AI-written code if their skill formation was inhibited by using AI in the first place. [emphasis mine]
 > - Shen & Tamkin, [How AI Impacts Skill Formation](https://arxiv.org/pdf/2601.20245)
 
 #### Results
@@ -30,4 +30,4 @@ The group within the optimal intersection of *lowest* Completion Time and *highe
 	<img src="MEDIA/DATA/FIG_6.png" alt="total recall logo"/>
 </p>
 
-Generation-Then-Comprehension is exactly what Total-Recall was build for.
+**Generation-Then-Comprehension is exactly what Total-Recall was build for.**

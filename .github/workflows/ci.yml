@@ -34,3 +34,22 @@ jobs:
       - name: Executable-name collision guard
         if: matrix.os == 'ubuntu-latest'
         run: go test ./cmd/torec/ -run 'TestExecutableNamingBuildConfig|TestNoTrShadowingOnPath' -v
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Lint
+        uses: golangci/golangci-lint-action@v9
+        with:
+          # Pinned minor for reproducible verdicts; the action resolves the
+          # latest patch within it. Bump deliberately alongside a local
+          # `make lint` run when upgrading the toolchain.
+          version: v2.16
