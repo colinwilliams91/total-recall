@@ -56,43 +56,48 @@ func runStats(w io.Writer) error {
 // the Concepts line, and the Retention line. Section copy is pinned by
 // tests, not tuned by hand later.
 func renderStats(w io.Writer, snap cache.StatsSnapshot, t theme) {
-	fmt.Fprintf(w, "%s📊 Learner stats%s\n\n", t.header, t.reset)
+	fmt.Fprintf(w, "%s\n\n", t.header.Render("📊 Learner stats"))
 
-	fmt.Fprintf(w, "%sStreak:%s %s%s%s %s(best: %d)%s\n\n",
-		t.accent, t.reset, t.good, daysLabel(snap.StreakCurrent), t.reset, t.muted, snap.StreakBest, t.reset)
+	fmt.Fprintf(w, "%s %s %s\n\n",
+		t.accent.Render("Streak:"),
+		t.good.Render(daysLabel(snap.StreakCurrent)),
+		t.muted.Render(fmt.Sprintf("(best: %d)", snap.StreakBest)))
 
-	fmt.Fprintf(w, "%sAnswered (Hit / total):%s\n", t.accent, t.reset)
+	fmt.Fprintf(w, "%s\n", t.accent.Render("Answered (Hit / total):"))
 	answeredRow(w, t, snap.Answered.Windows[cache.Window7Days], "Last 7 days:")
 	answeredRow(w, t, snap.Answered.Windows[cache.Window30Days], "Last 30 days:")
 	answeredRow(w, t, snap.Answered.Windows[cache.WindowAllTime], "All time:")
 	fmt.Fprintln(w)
 
 	c := snap.Concepts
-	fmt.Fprintf(w, "%sConcepts:%s %d covered · %s%d hit%s · %s%d missed%s · %s%d %s%s\n",
-		t.accent, t.reset, c.Distinct,
-		t.good, c.HitAtLeastOnce, t.reset,
-		t.miss, c.MissAtLeastOnce, t.reset,
-		t.muted, c.Repos, reposLabel(c.Repos), t.reset)
+	fmt.Fprintf(w, "%s %d covered · %s · %s · %s\n",
+		t.accent.Render("Concepts:"),
+		c.Distinct,
+		t.good.Render(fmt.Sprintf("%d hit", c.HitAtLeastOnce)),
+		t.miss.Render(fmt.Sprintf("%d missed", c.MissAtLeastOnce)),
+		t.muted.Render(fmt.Sprintf("%d %s", c.Repos, reposLabel(c.Repos))))
 
 	r := snap.Retention
-	fmt.Fprintf(w, "%sRetention:%s %d served · %d resolved (%d hit) · %s%d answered-out / %d declined-out%s\n",
-		t.retention, t.reset, r.Served, r.Resolved, r.ResolvedHit,
-		t.muted, r.AnsweredOut, r.DeclinedOut, t.reset)
+	fmt.Fprintf(w, "%s %d served · %d resolved (%d hit) · %s\n",
+		t.retention.Render("Retention:"),
+		r.Served, r.Resolved, r.ResolvedHit,
+		t.muted.Render(fmt.Sprintf("%d answered-out / %d declined-out", r.AnsweredOut, r.DeclinedOut)))
 }
 
 // answeredRow writes one window's row: "  <label> <hit>/<total>  (commit
 // h/a · bonus h/a)".
 func answeredRow(w io.Writer, t theme, win cache.AccuracyWindow, label string) {
-	fmt.Fprintf(w, "  %s%-13s%s %s%d/%d%s %s(commit %d/%d · bonus %d/%d)%s\n",
-		t.accent, label, t.reset,
-		t.good, win.Hit(), win.Answered(), t.reset,
-		t.muted, win.CommitHit, win.CommitAnswered, win.BonusHit, win.BonusAnswered, t.reset)
+	fmt.Fprintf(w, "  %s %s %s\n",
+		t.accent.Render(fmt.Sprintf("%-13s", label)),
+		t.good.Render(fmt.Sprintf("%d/%d", win.Hit(), win.Answered())),
+		t.muted.Render(fmt.Sprintf("(commit %d/%d · bonus %d/%d)",
+			win.CommitHit, win.CommitAnswered, win.BonusHit, win.BonusAnswered)))
 }
 
 // renderStatsZero writes the friendly first-day view: no streak, no accuracy
 // rows, an invitation to make the first commit.
 func renderStatsZero(w io.Writer, t theme) {
-	fmt.Fprintf(w, "%s📊 Learner stats%s\n\n", t.header, t.reset)
+	fmt.Fprintf(w, "%s\n\n", t.header.Render("📊 Learner stats"))
 	fmt.Fprintf(w, "No answered questions yet.\n\n")
 	fmt.Fprintf(w, "Make a commit in a Total Recall-enabled repo — the recall question\n")
 	fmt.Fprintf(w, "that follows starts your streak on day one.\n")

@@ -24,7 +24,8 @@ proposal.md — Why):
 
 - A read-only, zero-network, daemon-independent statistics command that can
   never corrupt or stall the daemon.
-- Output whose only design-kit-coupled part is one swappable palette file.
+- Output styled through the terminal's own colors, with degradation owned
+  by the styling library.
 
 **Non-Goals:**
 
@@ -82,15 +83,25 @@ streaks and windows (cheap at any realistic volume).
   totals), accepted-and-resolved (resolved resurfaced-origin questions), Hits
   among them, and exit split (`exit_reason` = answered-out / declined-out).
 
-### D4 — Placeholder palette in one file
+### D4 — lipgloss styles with the terminal's own colors
 
-A small `cmd/torec/theme.go` defines named roles (`accent`, `good`, `miss`,
-`muted`, `header`) holding ANSI values, plus a `plain` fallback selected when
-the output stream is not a TTY or `NO_COLOR` is set (checked in that order). All stats
-rendering goes through the roles — never raw escapes — so a future
-design-kit replaces one file. No theming engine, no config keys: the
-palette values are seeded from design-kit v1 (truecolor), which keeps
-the file the single swap point for the future design-kit.
+`cmd/torec/theme.go` defines the named roles (`header`, `accent`, `good`,
+`miss`, `retention`, `muted`) as lipgloss styles: a bold header, cyan
+labels, green Hits and streak, red Misses, a magenta retention accent, and
+faint secondary text. The colors are the terminal's own ANSI semantics —
+not a bespoke palette. No hex values, so every color profile (truecolor,
+256, ANSI 16) renders the same intent, and no color-conversion layer sits
+between the theme and the bytes the terminal expects: termenv's hex →
+truecolor conversion truncates through a float round-trip, which would
+silently shift a bespoke hex palette off its spec'd values.
+
+Each theme binds a `lipgloss.NewRenderer` to the stream being rendered, so
+degradation is the library's: a non-terminal writer (a pipe, a captured
+buffer) resolves to the plain profile — no ANSI by construction — a
+terminal resolves to its best supported color profile, and `NO_COLOR`
+(non-empty, per the standard) forces plain. lipgloss and termenv already
+ship in the binary via the huh forms, so the theme rides existing
+dependencies. No theming engine, no config keys.
 
 ### D5 — Output layout
 
@@ -145,8 +156,10 @@ theme roles -> plain stdout -> exit 0
   answered events; realistic volumes are thousands of rows over years —
   negligible. If it ever matters, the fast-follow is a materialized
   summary, explicitly out of scope.
-- [Placeholder colors look unfinished] → deliberate; the palette file
-  header says so, and degradation means CI and piped users see plain text.
+- [Terminal-default colors vary across terminal palettes and themes] →
+  inherent to using the terminal's own ANSI colors: the semantics (green
+  good, red miss, faint secondary) carry the meaning, not the exact shade,
+  and piped/CI output is plain text regardless.
 
 ## Migration Plan
 
@@ -158,6 +171,5 @@ theme roles -> plain stdout -> exit 0
 
 ## Open Questions
 
-- Exact placeholder ANSI values and section copy — intentionally deferred to
-  implementation with test-pinned defaults (the design-kit replaces them
-  wholesale later).
+- Exact section copy — intentionally deferred to implementation with
+  test-pinned defaults.

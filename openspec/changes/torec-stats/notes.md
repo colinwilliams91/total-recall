@@ -57,6 +57,17 @@ Retention: 1 served · 1 resolved (1 hit) · 1 answered-out / 0 declined-out
 `ESC[6n` color probe queries from the pty handshake — not emitted by
 `torec stats`.)
 
+## Re-theme (review round)
+
+The TTY capture above records the original bespoke truecolor palette
+("Antique Gold", "Electric Teal", and peers), retired in a later review
+round: the theme now styles through lipgloss using the terminal's own ANSI
+semantics — bold header, cyan labels, green Hits, red Misses, magenta
+retention accent, faint secondary text. The plain piped view above is
+unchanged byte-for-byte; a TTY now renders the terminal's native colors,
+degrading through the library to 256/16-color profiles where the terminal
+lacks truecolor.
+
 ## Daemon-independence
 
 `torec stats` after `kill`-ing the daemon rendered byte-identical output

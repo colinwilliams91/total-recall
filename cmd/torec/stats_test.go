@@ -9,87 +9,101 @@ import (
 	"testing"
 	"time"
 
+	"github.com/charmbracelet/lipgloss"
 	"github.com/colinwilliams91/total-recall/internal/cache"
+	"github.com/muesli/termenv"
 )
 
 // ── theme degradation (tr-stats) ─────────────────────────────────────────────
 
-// TestSelectThemeColoredUnderTTY pins the colored palette: a TTY stdout with
-// NO_COLOR unset selects the truecolor design-kit roles.
-func TestSelectThemeColoredUnderTTY(t *testing.T) {
+// TestThemePinsTerminalSemanticRoles pins the named roles' styling under a
+// live color profile: bold header, cyan labels, green good, red miss,
+// magenta retention, faint muted — the terminal's own ANSI semantics,
+// identical across every color profile that supports color.
+func TestThemePinsTerminalSemanticRoles(t *testing.T) {
 	t.Setenv("NO_COLOR", "")
-	th := selectTheme(true)
+	var buf bytes.Buffer
+	r := lipgloss.NewRenderer(&buf)
+	r.SetColorProfile(termenv.ANSI)
+	th := themeForRenderer(r)
 
-	if th.header != "\033[1m\033[38;2;230;165;31m" {
-		t.Fatalf("expected header = bold Antique Gold, got %q", th.header)
+	cases := []struct {
+		role string
+		got  string
+		want string
+	}{
+		{"header", th.header.Render("X"), "\x1b[1mX\x1b[0m"},
+		{"accent", th.accent.Render("X"), "\x1b[36mX\x1b[0m"},
+		{"good", th.good.Render("X"), "\x1b[32mX\x1b[0m"},
+		{"miss", th.miss.Render("X"), "\x1b[31mX\x1b[0m"},
+		{"retention", th.retention.Render("X"), "\x1b[35mX\x1b[0m"},
+		{"muted", th.muted.Render("X"), "\x1b[2mX\x1b[0m"},
 	}
-	if th.accent != "\033[38;2;37;199;174m" {
-		t.Fatalf("expected accent = Electric Teal, got %q", th.accent)
-	}
-	if th.good != "\033[38;2;58;209;139m" {
-		t.Fatalf("expected good = Terminal Green, got %q", th.good)
-	}
-	if th.miss != "\033[38;2;214;90;66m" {
-		t.Fatalf("expected miss = Alert Red, got %q", th.miss)
-	}
-	if th.retention != "\033[38;2;240;45;121m" {
-		t.Fatalf("expected retention = Neon Magenta, got %q", th.retention)
-	}
-	if th.muted != "\033[38;2;163;166;142m" {
-		t.Fatalf("expected muted = Muted Text, got %q", th.muted)
-	}
-	if th.reset != "\033[0m" {
-		t.Fatalf("expected reset escape, got %q", th.reset)
+	for _, tc := range cases {
+		if tc.got != tc.want {
+			t.Fatalf("role %s: got %q, want %q", tc.role, tc.got, tc.want)
+		}
 	}
 }
 
-// TestSelectThemePipedDegradesToPlain pins the non-TTY degradation: every
-// role is escape-free when stdout is piped (spec: piped output contains no
-// ANSI sequences, statistics unchanged).
-func TestSelectThemePipedDegradesToPlain(t *testing.T) {
+// TestThemePlainStreamRendersNoEscapes pins the non-TTY degradation: every
+// role renders escape-free on a writer that is not a terminal (spec: piped
+// output contains no ANSI sequences, statistics unchanged) — the renderer
+// resolves the buffer to the plain profile, so future cobra-level capture
+// cannot leak ANSI codes into redirected output.
+func TestThemePlainStreamRendersNoEscapes(t *testing.T) {
 	t.Setenv("NO_COLOR", "")
-	th := selectTheme(false)
+	th := themeFor(&bytes.Buffer{})
 
-	for name, seq := range map[string]string{
-		"header": th.header, "accent": th.accent, "good": th.good,
-		"miss": th.miss, "retention": th.retention, "muted": th.muted, "reset": th.reset,
-	} {
+	roles := map[string]string{
+		"header":    th.header.Render("X"),
+		"accent":    th.accent.Render("X"),
+		"good":      th.good.Render("X"),
+		"miss":      th.miss.Render("X"),
+		"retention": th.retention.Render("X"),
+		"muted":     th.muted.Render("X"),
+	}
+	for name, seq := range roles {
 		if strings.ContainsRune(seq, '\033') {
 			t.Fatalf("expected role %s escape-free when piped, got %q", name, seq)
 		}
 	}
 }
 
-// TestSelectThemeNoColorRespected pins NO_COLOR: plain text even on a TTY
-// (spec: NO_COLOR output identical in content to the piped case).
-func TestSelectThemeNoColorRespected(t *testing.T) {
-	t.Setenv("NO_COLOR", "1")
-	th := selectTheme(true)
-	if th != plainTheme() {
-		t.Fatalf("expected the plain palette under NO_COLOR, got %+v", th)
-	}
+// TestThemeNoColorDetectionIsHonored pins the inherited NO_COLOR contract
+// through the renderer's own detection, with the stream assumed to be a
+// terminal: NO_COLOR (non-empty, per the standard) selects plain, and an
+// empty NO_COLOR means unset — a color terminal keeps its colors.
+func TestThemeNoColorDetectionIsHonored(t *testing.T) {
+	t.Setenv("TERM", "xterm-256color")
+
+	t.Run("NO_COLOR set", func(t *testing.T) {
+		t.Setenv("NO_COLOR", "1")
+		var buf bytes.Buffer
+		th := themeForRenderer(lipgloss.NewRenderer(&buf, termenv.WithTTY(true)))
+		if got := th.accent.Render("X"); strings.ContainsRune(got, '\033') {
+			t.Fatalf("expected plain render under NO_COLOR, got %q", got)
+		}
+	})
+	t.Run("NO_COLOR empty means unset", func(t *testing.T) {
+		t.Setenv("NO_COLOR", "")
+		var buf bytes.Buffer
+		th := themeForRenderer(lipgloss.NewRenderer(&buf, termenv.WithTTY(true)))
+		if got := th.accent.Render("X"); !strings.ContainsRune(got, '\033') {
+			t.Fatal("expected the color profile with NO_COLOR empty (unset per the standard)")
+		}
+	})
 }
 
-// TestThemeForNonFileWriterIsPlain pins the writer-aware selection: a
-// buffer — or any captured pipe — can never receive escapes, even with
-// NO_COLOR unset. The theme follows the rendered stream, not the process
-// stdout, so future cobra-level capture cannot leak ANSI codes.
-func TestThemeForNonFileWriterIsPlain(t *testing.T) {
-	t.Setenv("NO_COLOR", "")
-	var buf bytes.Buffer
-	if themeFor(&buf) != plainTheme() {
-		t.Fatal("expected the plain palette for a non-file writer")
-	}
-}
-
-// TestThemeForRealStdoutFollowsItsTTYState pins the file path: go test's
-// stdout is piped (not a TTY), so the real file selects plain exactly as
-// it would in a CI/piped environment — and a terminal run would select
-// the truecolor roles.
+// TestThemeForRealStdoutFollowsItsTTYState pins the real-stream path: go
+// test's stdout is piped (not a TTY), so it selects plain exactly as it
+// would in a CI/piped environment — and a terminal run would select the
+// terminal's colors.
 func TestThemeForRealStdoutFollowsItsTTYState(t *testing.T) {
 	t.Setenv("NO_COLOR", "")
-	if themeFor(os.Stdout) != plainTheme() {
-		t.Fatal("expected the plain palette for go test's piped stdout")
+	th := themeFor(os.Stdout)
+	if got := th.accent.Render("X"); strings.ContainsRune(got, '\033') {
+		t.Fatalf("expected escape-free render on go test's piped stdout, got %q", got)
 	}
 }
 
@@ -129,7 +143,7 @@ func TestRenderStatsPinsLayout(t *testing.T) {
 	snap, _ := seedStatsStore(t)
 
 	var buf bytes.Buffer
-	renderStats(&buf, snap, plainTheme())
+	renderStats(&buf, snap, themeFor(&buf))
 
 	out := buf.String()
 	want := []string{
@@ -155,21 +169,24 @@ func TestRenderStatsPinsLayout(t *testing.T) {
 	}
 }
 
-// TestRenderStatsColoredPinsRoles pins that the colored theme's escapes
-// wrap the section labels through the named roles.
+// TestRenderStatsColoredPinsRoles pins that a live-color theme wraps the
+// section copy through the named roles.
 func TestRenderStatsColoredPinsRoles(t *testing.T) {
 	snap, _ := seedStatsStore(t)
 
 	var buf bytes.Buffer
-	renderStats(&buf, snap, colorizedTheme())
+	r := lipgloss.NewRenderer(&buf)
+	r.SetColorProfile(termenv.ANSI)
+	renderStats(&buf, snap, themeForRenderer(r))
 
 	out := buf.String()
 	for _, seq := range []string{
-		"\033[1m\033[38;2;230;165;31m", // header: bold Antique Gold
-		"\033[38;2;37;199;174m",        // accent: Electric Teal
-		"\033[38;2;58;209;139m",        // good: Terminal Green
-		"\033[38;2;240;45;121m",        // retention: Neon Magenta
-		"\033[0m",                      // reset
+		"\x1b[1m📊 Learner stats\x1b[0m", // header: bold
+		"\x1b[36mStreak:\x1b[0m",         // accent: cyan labels
+		"\x1b[32m2 days\x1b[0m",           // good: green
+		"\x1b[2m(best: 2)\x1b[0m",         // muted: faint
+		"\x1b[31m0 missed\x1b[0m",         // miss: red
+		"\x1b[35mRetention:\x1b[0m",       // retention: magenta
 	} {
 		if !strings.Contains(out, seq) {
 			t.Fatalf("expected colored output to carry %q, got:\n%s", seq, out)
@@ -181,7 +198,7 @@ func TestRenderStatsColoredPinsRoles(t *testing.T) {
 // first-day view, no streak or accuracy rows, invitation to commit.
 func TestRenderStatsZeroStatePinsCopy(t *testing.T) {
 	var buf bytes.Buffer
-	renderStatsZero(&buf, plainTheme())
+	renderStatsZero(&buf, themeFor(&buf))
 
 	out := buf.String()
 	if strings.Contains(out, "Streak:") || strings.Contains(out, "Answered") ||

@@ -1,6 +1,6 @@
 ## Purpose
 
-Make the learner's retention record visible: a local, read-only `torec stats` view over the answered-question history (streak, accuracy by window and origin, concepts covered, resurfacing outcomes) that works with or without the daemon, never touches the network, and renders in a placeholder-themed plain-stdout format ready for a future design-kit.
+Make the learner's retention record visible: a local, read-only `torec stats` view over the answered-question history (streak, accuracy by window and origin, concepts covered, resurfacing outcomes) that works with or without the daemon, never touches the network, and renders as themed plain stdout using the terminal's own colors.
 
 ## ADDED Requirements
 
@@ -69,8 +69,8 @@ When no answered history exists, `torec stats` SHALL render a friendly empty sta
 - **WHEN** `torec stats` runs against a `memory.db` with no answered questions
 - **THEN** the zero-state view renders and the command exits 0
 
-### Requirement: Output renders plain stdout with a placeholder palette that degrades
-The output SHALL be plain stdout in the `torec config --show` house style (aligned sections, no TUI), colored through a placeholder palette of named roles (accent, good, miss, muted, header). When stdout is not a TTY or `NO_COLOR` is set, output SHALL be plain text with no ANSI sequences. The palette SHALL be confined to a single theme file so a future design-kit replaces it wholesale.
+### Requirement: Output renders plain stdout themed with the terminal's own colors
+The output SHALL be plain stdout in the `torec config --show` house style (aligned sections, no TUI), styled through named roles (accent, good, miss, muted, header, retention) defined as lipgloss styles in a single theme file, colored with the terminal's own ANSI semantics — never a bespoke palette. Styling SHALL bind to the rendered stream: when the stream is not a TTY or `NO_COLOR` is set (non-empty, per the standard), output SHALL be plain text with no ANSI sequences; a terminal SHALL render its best supported color profile.
 
 #### Scenario: Piped output degrades to plain text
 - **WHEN** `torec stats` output is piped to another command

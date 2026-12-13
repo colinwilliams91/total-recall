@@ -23,10 +23,11 @@ marketing (GTM.md Wave B, workstream `10-opsx-e`).
   with the running daemon without locks. Stats is then daemon-independent:
   it works with the daemon down, and while it runs (the #56 principle applied
   to stats).
-- **Placeholder color palette** — all stats rendering goes through a small
-  named-role theme file (accent / good / miss / muted / header) with ANSI
-  values seeded from design-kit v1; output degrades to plain text when
-  piped or `NO_COLOR` is set. The design-kit later swaps one file.
+- **Terminal-semantic coloring** — all stats rendering goes through a small
+  named-role theme file (accent / good / miss / muted / header) of lipgloss
+  styles using the terminal's own ANSI colors (green Hits, red Misses, cyan
+  labels, faint secondary text); output degrades to plain text when piped or
+  `NO_COLOR` is set, and a terminal renders its best supported color profile.
 - **Zero state** — a friendly empty view on fresh installs (no answered
   history yet), designed to also serve as the "day 1" demo shot.
 
@@ -49,7 +50,7 @@ the commit path — stats is pure on-demand reading. No new tables, no writes to
 - `tr-stats`: the `torec stats` command family — local read-only aggregation
   (metrics definitions, windows, origin split, retention outcomes),
   daemon-independent read behavior, zero-state presentation, and the
-  placeholder-themed plain-stdout rendering with degradation rules.
+  terminal-semantic plain-stdout rendering with degradation rules.
 
 ### Modified Capabilities
 
@@ -66,7 +67,9 @@ the commit path — stats is pure on-demand reading. No new tables, no writes to
   placeholder theme file), `internal/cache/MIGRATION.md` note.
 - **APIs**: none — no daemon routes, no MCP surface (deliberately deferred to
   the post-1.0 MCP story, issue #68).
-- **Dependencies**: none new (modernc.org/sqlite as today).
+- **Dependencies**: lipgloss and termenv — already shipped in the binary
+  via the huh forms; the stats theme now uses them directly, so no new
+  module enters the build.
 - **Downstream**: Wave C launch assets (the stats view is demo material); the
   "data-backed" claim becomes demonstrable.
 
@@ -84,5 +87,6 @@ the commit path — stats is pure on-demand reading. No new tables, no writes to
   leaderboards, no badges (roadmap 4.0 territory, community-requested).
 - **No materialized stats state** — no new tables, no snapshots, no
   background aggregation; everything is computed at invocation time.
-- **No theming engine** — one placeholder palette file is the swap point;
-  the design kit lands later.
+- **No theming engine, no bespoke palette** — the terminal's own ANSI
+  colors through lipgloss styles; nothing to theme-configure, nothing to
+  swap in later.
