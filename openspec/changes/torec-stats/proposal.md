@@ -64,7 +64,7 @@ the commit path — stats is pure on-demand reading. No new tables, no writes to
 - **Code**: `internal/cache/store.go` (WAL DSN pragma; new read-only
   aggregation queries — user-scoped, no repo/branch filter, reusing the
   existing event/selection/concept joins), `cmd/torec` (new `stats` command +
-  placeholder theme file), `internal/cache/MIGRATION.md` note.
+  terminal-semantic theme file), `internal/cache/MIGRATION.md` note.
 - **APIs**: none — no daemon routes, no MCP surface (deliberately deferred to
   the post-1.0 MCP story, issue #68).
 - **Dependencies**: lipgloss and termenv — already shipped in the binary
