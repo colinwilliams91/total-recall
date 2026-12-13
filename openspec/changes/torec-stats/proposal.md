@@ -23,11 +23,12 @@ marketing (GTM.md Wave B, workstream `10-opsx-e`).
   with the running daemon without locks. Stats is then daemon-independent:
   it works with the daemon down, and while it runs (the #56 principle applied
   to stats).
-- **Terminal-semantic coloring** — all stats rendering goes through a small
-  named-role theme file (accent / good / miss / muted / header) of lipgloss
-  styles using the terminal's own ANSI colors (green Hits, red Misses, cyan
-  labels, faint secondary text); output degrades to plain text when piped or
-  `NO_COLOR` is set, and a terminal renders its best supported color profile.
+- **Terminal-semantic coloring** — all stats rendering goes through
+  `cmd/torec/theme.go`, a small named-role theme file (accent / good / miss /
+  muted / header) of lipgloss styles using the terminal's own ANSI colors
+  (green Hits, red Misses, cyan labels, faint secondary text); output
+  degrades to plain text when piped or `NO_COLOR` is set, and a terminal
+  renders its best supported color profile.
 - **Zero state** — a friendly empty view on fresh installs (no answered
   history yet), designed to also serve as the "day 1" demo shot.
 
@@ -63,8 +64,9 @@ the commit path — stats is pure on-demand reading. No new tables, no writes to
 
 - **Code**: `internal/cache/store.go` (WAL DSN pragma; new read-only
   aggregation queries — user-scoped, no repo/branch filter, reusing the
-  existing event/selection/concept joins), `cmd/torec` (new `stats` command +
-  terminal-semantic theme file), `internal/cache/MIGRATION.md` note.
+  existing event/selection/concept joins), `cmd/torec/stats.go` (new `stats`
+  command), `cmd/torec/theme.go` (the terminal-semantic theme file),
+  `internal/cache/MIGRATION.md` note.
 - **APIs**: none — no daemon routes, no MCP surface (deliberately deferred to
   the post-1.0 MCP story, issue #68).
 - **Dependencies**: lipgloss and termenv — already shipped in the binary

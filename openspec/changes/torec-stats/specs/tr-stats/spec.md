@@ -70,7 +70,7 @@ When no answered history exists, `torec stats` SHALL render a friendly empty sta
 - **THEN** the zero-state view renders and the command exits 0
 
 ### Requirement: Output renders plain stdout themed with the terminal's own colors
-The output SHALL be plain stdout in the `torec config --show` house style (aligned sections, no TUI), styled through named roles (accent, good, miss, muted, header, retention) defined as lipgloss styles in a single theme file, colored with the terminal's own ANSI semantics — never a bespoke palette. Styling SHALL bind to the rendered stream: when the stream is not a TTY or `NO_COLOR` is set (non-empty, per the standard), output SHALL be plain text with no ANSI sequences; a terminal SHALL render its best supported color profile.
+The output SHALL be plain stdout in the `torec config --show` house style (aligned sections, no TUI), styled through named roles (accent, good, miss, muted, header, retention) defined as lipgloss styles in the theme file `cmd/torec/theme.go`, colored with the terminal's own ANSI semantics — never a bespoke palette. Styling SHALL bind to the rendered stream: when the stream is not a TTY or `NO_COLOR` is set (non-empty, per the standard), output SHALL be plain text with no ANSI sequences; a terminal SHALL render its best supported color profile.
 
 #### Scenario: Piped output degrades to plain text
 - **WHEN** `torec stats` output is piped to another command
