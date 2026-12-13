@@ -82,3 +82,7 @@ One flow is still manual: `torec init`, because its `huh` TUI requires a real TT
 ```
 
 See `scripts/e2e/README.md` for what it covers and why it can't be automated yet.
+
+## Docs housekeeping: `docs/.archive`
+
+`docs/.archive/` holds **retained-but-unmaintained docs** — files kept in the repo for historical record after a pre-release prune, deliberately not updated and intentionally orphaned. Nothing may link into `docs/.archive/`; it is a dead-end by design, not a browsable destination. To revive a file, `git mv` it back to a live path and re-point whatever needs it. Distinct from the OpenSpec changes archive (`openspec/changes/archive/`), which holds completed change planning records — unrelated.

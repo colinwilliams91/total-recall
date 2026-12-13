@@ -81,7 +81,7 @@ Prints every key annotated with its source (`[user]` / `[repo]` / `[default]`).
 
 Every quiz is shaped by a markdown policy doc shipped inside the binary. Want your quizzes to push game-dev best practices, DB query plans, or your team's conventions? Drop in your own — no recompile (`torec asset sync` names the file for you); `torec asset sync|show|reset` manage the slot; `torec stop && torec serve` picks up changes.
 
-**[FEATURES.md](docs/FEATURES.md)** — the full tour: what Total Recall does today, how to bend it to your domain, and what's coming next.
+**[FEATURES.md](docs/FEATURES/INDEX.md)** — the full tour: what Total Recall does today, how to bend it to your domain, and what's coming next.
 
 ## Philosophy
 You're a software engineer.
@@ -116,7 +116,7 @@ Checkout [DATA.md](docs/DATA.md) for more information on the research findings.
 - I strongly believe in the sharing of knowledge, transparent information and FOSS.
 - _Learning_ is what will distinguish us from the robots. 🥲
 - Contributions are welcome!
-- Please see [CONTRIBUTING.md](docs/CONTRIBUTING.md) for development workflow, how to run the automated tests and the manual `torec init` test.
+- Please see [CONTRIBUTING.md](docs/CONTRIBUTING/CONTRIBUTING.md) for development workflow, how to run the automated tests and the manual `torec init` test.
 
 ---
 
