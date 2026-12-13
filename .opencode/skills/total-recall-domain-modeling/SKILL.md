@@ -40,6 +40,14 @@ When the user uses a term that conflicts with the existing language in `GLOSSARY
 
 When the user uses vague or overloaded terms, propose a precise canonical term. "You're saying 'account': do you mean the Customer or the User? Those are different things."
 
+### Sweep dependencies before pinning a term
+
+Every word in GLOSSARY.md is load-bearing: each term has dependencies elsewhere — specs, docs, ADRs, code comments, CI prompt text, user-facing strings — and the domain-modeling audit re-validates all of them from scratch every run. A term fix that resolves the triggering conflict but leaves any of these inconsistent just burns another CI round. Before finalizing any new or changed term:
+
+1. Enumerate existing senses. Grep the repo (excluding archived changes) for the term's stem and list every distinct meaning already in use. If the proposed term collides with a specialized sense — even in an unrelated subsystem — either add an explicit disambiguating sentence to the definition or pick a different word.
+2. Trace the blast radius. For each occurrence, decide: re-point, rewrite, or deliberately grandfather. The fix isn't done while any occurrence contradicts the new definition.
+3. Verify the fix is itself conflict-free. Re-check the replacement wording against every glossary entry and Avoid word — not just the one that triggered the fix. A fix is closed when it introduces no new conflict, not when the original one is gone.
+
 ### Discuss concrete scenarios
 
 When domain relationships are being discussed, stress-test them with specific scenarios. Invent scenarios that probe edge cases and force the user to be precise about the boundaries between concepts.
