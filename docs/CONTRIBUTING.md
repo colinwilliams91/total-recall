@@ -9,6 +9,17 @@ torec repo          # inside a git repo
 torec serve         # persist in 2nd terminal
 ```
 ==--
+## Active Development
+
+```sh
+# cd into working repo
+make build
+# invoke directly
+/<pwd>/bin/torec init
+# A/B test w/ abs. paths
+/path/to/<other-worktree>/bin/torec stats
+```
+
 ## Build
 
 The Makefile wraps everything:
