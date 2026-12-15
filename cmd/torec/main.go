@@ -45,6 +45,7 @@ func main() {
 		configCmd(),
 		statusCmd(),
 		askCmd(),
+		statsCmd(),
 		assetCmd(),
 		aliasCmd(),
 	)
@@ -418,8 +419,8 @@ func runInitAI(cfg *config.UserConfig) error {
 				Title("🤖  AI Provider").
 				Description("Which AI provider should generate your recall questions?").
 				Options(
-					huh.NewOption("Anthropic (Claude) — recommended", "anthropic"),
-					huh.NewOption("OpenAI (e.g. gpt-4o)", "openai"),
+					huh.NewOption("Anthropic (Opus)", "anthropic"),
+					huh.NewOption("OpenAI (e.g. GPT-6)", "openai"),
 					huh.NewOption("Groq  (cloud · fast · free tier)", "groq"),
 					huh.NewOption("Qwen  (e.g. qwen3.7-max)", "qwen"),
 					huh.NewOption("MiniMax  (e.g. MiniMax-M3)", "minimax"),

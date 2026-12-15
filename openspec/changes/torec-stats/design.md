@@ -24,7 +24,8 @@ proposal.md — Why):
 
 - A read-only, zero-network, daemon-independent statistics command that can
   never corrupt or stall the daemon.
-- Output whose only branding-coupled part is one swappable palette file.
+- Output styled through the terminal's own colors, with degradation owned
+  by the styling library.
 
 **Non-Goals:**
 
@@ -39,10 +40,12 @@ One additive DSN pragma at `Open()`: `_pragma=journal_mode(WAL)`, placed
 exactly like the existing `_pragma=foreign_keys(1)`. WAL moves writes to a
 `-wal` side file and lets readers work concurrently with a writer (a
 background checkpoint merges the log back). The setting persists in the DB
-file header after first enable.
+file header after first enable. The decision itself — local introspection
+reads the store directly, bypassing the daemon thin-client convention — is
+recorded as ADR 0007 (see docs/adr/0007-local-introspection-reads-store-directly.md).
 
-The CLI stats path opens the same store read-only
-(`_pragma=mode(ro)` + a generous `busy_timeout` as belt-and-braces). The
+The CLI stats path opens the same store read-only (a `file:` URI with
+`mode=ro` + a generous `busy_timeout` as belt-and-braces). The
 daemon's write behavior is unchanged — WAL affects where writes land, not the
 exactly-once dequeue semantics, which are enforced by `SetMaxOpenConns(1)`
 inside the daemon's own connection pool and stay untouched.
@@ -70,7 +73,9 @@ streaks and windows (cheap at any realistic volume).
   longest historical run.
 - **Accuracy**: Hit / answered over 7d / 30d / all-time, split by the queued
   event payload's `origin` (`resurfaced` → Bonus Question, else Commit
-  Question). Skips and unresolved questions are excluded.
+  Question). Skips and unanswered questions are excluded. The windows are
+  rolling spans measured from now, exclusive of the exact cutoff instant —
+  the last 7×24 hours — which the "Last 7 days" label renders.
 - **Concepts covered**: distinct registry slugs with ≥1 answered question,
   lifetime Hit/Miss split, distinct repositories among them. A display label,
   not a new concept — derivative of the pinned user-scoped concept identity.
@@ -78,14 +83,25 @@ streaks and windows (cheap at any realistic volume).
   totals), accepted-and-resolved (resolved resurfaced-origin questions), Hits
   among them, and exit split (`exit_reason` = answered-out / declined-out).
 
-### D4 — Placeholder palette in one file
+### D4 — lipgloss styles with the terminal's own colors
 
-A small `cmd/torec/theme.go` defines named roles (`accent`, `good`, `miss`,
-`muted`, `header`) holding throwaway ANSI values, plus a `plain` fallback
-selected when stdout is not a TTY or `NO_COLOR` is set (checked in that
-order). All stats rendering goes through the roles — never raw escapes — so
-the future UX kit replaces one file. No theming engine, no config keys: the
-placeholder values are explicitly *not* the brand.
+`cmd/torec/theme.go` defines the named roles (`header`, `accent`, `good`,
+`miss`, `retention`, `muted`) as lipgloss styles: a bold header, cyan
+labels, green Hits and streak, red Misses, a magenta retention accent, and
+faint secondary text. The colors are the terminal's own ANSI semantics —
+not a bespoke palette. No hex values, so every color profile (truecolor,
+256, ANSI 16) renders the same intent, and no color-conversion layer sits
+between the theme and the bytes the terminal expects: termenv's hex →
+truecolor conversion truncates through a float round-trip, which would
+silently shift a bespoke hex palette off its spec'd values.
+
+Each theme binds a `lipgloss.NewRenderer` to the stream being rendered, so
+degradation is the library's: a non-terminal writer (a pipe, a captured
+buffer) resolves to the plain profile — no ANSI by construction — a
+terminal resolves to its best supported color profile, and `NO_COLOR`
+(non-empty, per the standard) forces plain. lipgloss and termenv already
+ship in the binary via the huh forms, so the theme rides existing
+dependencies. No theming engine, no config keys.
 
 ### D5 — Output layout
 
@@ -119,15 +135,31 @@ theme roles -> plain stdout -> exit 0
   lose at most the un-checkpointed tail (SQLite checkpoints on clean close;
   the daemon drains and closes gracefully). Acceptable for a local cache;
   noted in MIGRATION.md.
+- [The read-only stats connection leaves an empty `-wal`/`-shm` pair behind]
+  → unavoidable for any read-only reader of a WAL database (the reader
+  opens the shared-memory index). The files carry no data (the `-wal` is
+  zero bytes — the main file stays byte-identical, which is what the spec's
+  hash scenario pins), are recreated by every connection, and are never
+  deleted by the stats path: a concurrent daemon may own them. Stats state
+  (rows, events, schema, materialized snapshots) stays absent.
 - [Day-boundary semantics surprise someone in another timezone] → local
   midnight, documented in the design and visible in the spec scenario;
-  travel-induced streak breaks are honest ones.
+  travel-induced streak breaks are honest ones. Day stepping anchors local
+  noon so zones whose transition falls at midnight (the spring gap skips
+  00:00 itself — Havana, Haiti, Chile) still step exactly one calendar day.
+- [A pre-resurfacing store is read by stats before the daemon has run] →
+  the retention line degrades to zero instead of failing the view:
+  `resurfacing` is the documented non-teardown exception (MIGRATION.md), so
+  that store state is supported; the daemon's next `Open()` creates the
+  table and the line goes live.
 - [Aggregation cost on huge histories] → a few indexed scans over
   answered events; realistic volumes are thousands of rows over years —
   negligible. If it ever matters, the fast-follow is a materialized
   summary, explicitly out of scope.
-- [Placeholder colors look unfinished] → deliberate; the palette file
-  header says so, and degradation means CI and piped users see plain text.
+- [Terminal-default colors vary across terminal palettes and themes] →
+  inherent to using the terminal's own ANSI colors: the semantics (green
+  good, red miss, faint secondary) carry the meaning, not the exact shade,
+  and piped/CI output is plain text regardless.
 
 ## Migration Plan
 
@@ -139,6 +171,5 @@ theme roles -> plain stdout -> exit 0
 
 ## Open Questions
 
-- Exact placeholder ANSI values and section copy — intentionally deferred to
-  implementation with test-pinned defaults (the branding kit replaces them
-  wholesale later).
+- Exact section copy — intentionally deferred to implementation with
+  test-pinned defaults.
