@@ -23,6 +23,11 @@ a brand-new table only — no existing table is reshaped — so its
 `CREATE TABLE IF NOT EXISTS` migrates cleanly against any prior `memory.db`.
 No manual reset is required for that addition.
 
+One read-only edge rides on that exception: `torec stats` never creates
+schema, so a run against a pre-resurfacing `memory.db` — before the daemon's
+first `Open()` has created the table — reads the retention line as zero
+instead of erroring; the rest of the view renders normally.
+
 There is no incremental migration path. A stale `concepts` table that still
 carries the prose-only shape (no `slug` column) must be torn down: the new
 build's sightings inserts reference `concepts.slug`, which cannot exist in
@@ -43,6 +48,24 @@ On an existing `memory.db` with the prior schema, the `CREATE TABLE IF NOT
 EXISTS concepts` is a no-op (the prior table already exists), the new
 tables are created but unlinkable, and the application will misbehave.
 Hence the teardown requirement.
+
+## Non-teardown: WAL journal mode
+
+`cache.Open()`'s DSN now includes `_pragma=journal_mode(WAL)` alongside the
+foreign-keys pragma. WAL is the one store-level change that converts an
+existing `memory.db` automatically: the mode is persisted in the DB file
+header on first open of the new build, so prior databases switch on their
+next open — no data migration, no manual reset, no `ALTER`, and no teardown.
+
+Two caveats worth knowing:
+
+- **Copy-without-`-wal`**: a `memory.db` copied mid-write without its `-wal`
+  companion loses the un-checkpointed tail (SQLite checkpoints on clean
+  close; the daemon drains and closes gracefully on `torec stop`). For a
+  local cache this is acceptable — copy the `-wal` file alongside the main
+  file, or copy while the daemon is stopped.
+- **Rollback**: removing the pragma is enough — SQLite checkpoints the `-wal`
+  on clean close, and new files default back to the rollback journal.
 
 ## Non-teardown: AUTOINCREMENT dropped from integer keys
 

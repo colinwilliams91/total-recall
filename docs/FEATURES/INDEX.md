@@ -1,6 +1,6 @@
 # Features
 
-> The two-minute tour. Setup lives in the [README](README.md).
+> The two-minute tour. Setup lives in the [README](../../README.md).
 
 ## What you get today
 
