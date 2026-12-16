@@ -26,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   daemon's writes. Output renders through the named-role theme file
   `cmd/torec/theme.go` (lipgloss styles using the terminal's own ANSI colors:
   green Hits, red Misses, cyan labels, faint secondary text) and degrades to
-  plain text when piped or `NO_COLOR` is set; a friendly first-day zero state
+  plain text when piped or `NO_COLOR` is set; a friendly Zero State
   renders on fresh installs. No new daemon surface, no hooks, no config.
 
 - Spaced-repetition resurfacing: concepts with a past Hit come back once,
