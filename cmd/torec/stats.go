@@ -97,8 +97,8 @@ func answeredRow(w io.Writer, t theme, win cache.AccuracyWindow, label string) {
 			win.CommitHit, win.CommitAnswered, win.BonusHit, win.BonusAnswered)))
 }
 
-// renderStatsZero writes the friendly first-day view: no streak, no accuracy
-// rows, an invitation to make the first commit.
+// renderStatsZero writes the friendly Zero State: no streak, no accuracy rows,
+// an invitation to make the first commit.
 func renderStatsZero(w io.Writer, t theme) {
 	fmt.Fprintf(w, "%s\n\n", t.header.Render("📊 Learner stats"))
 	fmt.Fprintf(w, "No answered questions yet.\n\n")
