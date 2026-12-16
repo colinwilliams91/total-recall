@@ -34,9 +34,9 @@ type StatsSnapshot struct {
 	Retention RetentionOutcomes
 }
 
-// HasHistory reports whether any answered question exists — the zero-state
+// HasHistory reports whether any answered question exists — the Zero State
 // gate. A history with answers but no active streak still renders the full
-// view; only a completely unanswered history renders the first-day view.
+// view; only a completely unanswered history renders the Zero State.
 func (s StatsSnapshot) HasHistory() bool {
 	return s.Answered.Windows[WindowAllTime].Answered() > 0
 }

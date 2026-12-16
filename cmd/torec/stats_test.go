@@ -195,7 +195,7 @@ func TestRenderStatsColoredPinsRoles(t *testing.T) {
 }
 
 // TestRenderStatsZeroStatePinsCopy pins the 3.1 zero state: friendly
-// first-day view, no streak or accuracy rows, invitation to commit.
+// Zero State, no streak or accuracy rows, invitation to commit.
 func TestRenderStatsZeroStatePinsCopy(t *testing.T) {
 	var buf bytes.Buffer
 	renderStatsZero(&buf, themeFor(&buf))
