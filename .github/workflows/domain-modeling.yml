@@ -7,6 +7,15 @@
 # Findings are not fixable by robotics: the developer must resolve them (fix the
 # glossary, code, or write the ADR, as the finding recommends) and re-run.
 #
+# Manual override: a maintainer who judges the remaining findings acceptable
+# (deliberately grandfathered wording, or a fix that belongs to a later change)
+# can apply the `domain-modeling-waived` label to the PR. The audit still runs
+# and still posts every finding — the waiver only degrades the gate's blocking
+# failure to a warning annotation, and the rationale belongs in a PR comment or
+# review so the acceptance is traceable. Removing the label re-blocks: the
+# `labeled`/`unlabeled` trigger types re-run the gate on label changes. Use
+# sparingly — the default remains "resolve findings before merge".
+#
 # One audit comment per PR, not one per run: every round re-audits the full diff,
 # so the newest comment is the complete current findings list. The collapse step
 # deletes older audit comments (and stale APIError notices) after a successful
@@ -35,6 +44,9 @@ name: Domain model check
 on:
   pull_request:
     branches: [main]
+    # labeled/unlabeled re-run the gate when the domain-modeling-waived
+    # override label is applied or removed.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
 
 permissions:
   contents: read
@@ -212,6 +224,9 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Maintainer override: the domain-modeling-waived label degrades a
+          # FAIL verdict to a warning (see the workflow header comment).
+          WAIVED: ${{ contains(github.event.pull_request.labels.*.name, 'domain-modeling-waived') }}
         run: |
           set -euo pipefail
 
@@ -227,6 +242,10 @@ jobs:
           printf '%s\n' "$body"
 
           if grep -q 'DOMAIN-MODEL-VERDICT: FAIL' <<<"$body"; then
+            if [ "${WAIVED:-false}" = "true" ]; then
+              echo "::warning::Domain-modeling findings remain, but the domain-modeling-waived label is set — gate waived. Findings stay visible in the comment above; record the acceptance rationale on the PR."
+              exit 0
+            fi
             echo "::error::Domain-modeling audit found violations (see comment above); resolve them and re-run." >&2
             exit 1
           fi

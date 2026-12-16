@@ -11,10 +11,10 @@ matches the pixel-art brand (docs/MEDIA/TOTAL_RECALL_LOGO_04.png).
 
 ## What Changes
 
-- **Boot-log splash + progress on `torec init`** — a typewriter-revealed
-  `*** TOTAL RECALL <version> :: MEMORY SYSTEMS ***` header, then each real
+- **Splash header + boot log on `torec init`** — the splash is a typewriter-revealed
+  `*** TOTAL RECALL <version> :: MEMORY SYSTEMS ***` header; the boot log is each real
   init step (PATH check, privacy choice, AI provider, config write, daemon
-  autostart) renders as a boot line the moment it completes, closing on
+  autostart) rendering as a boot line the moment it completes, closing on
   `recall loop ... ARMED`. The gag doubles as honest progress reporting; the
   old `✓` feedback lines fold into the boot log.
 - **Shared renderer** — `cmd/torec/splash.go` owns `writeSplashHeader` and

@@ -13,6 +13,16 @@ voice across `torec init` and `torec repo`: a retro "BIOS boot" treatment in
 the theme of docs/MEDIA/TOTAL_RECALL_LOGO_04.png (retro pixel-art badge,
 amber/green/cream).
 
+## Naming
+
+Two names, one feature, pinned once here: the **splash** is the typewriter
+header moment (`writeSplashHeader`) — the landing reveal, and nothing more.
+The **boot log** is the step lines that follow (`writeBootStep`) — the
+progress output; "boot line" names one of them. The whole experience is the
+boot log; phrases like "splash header" name only the header moment. Both
+renderers live in `cmd/torec/splash.go` — the file was created for the splash
+and grew the step renderer, and the name was kept to avoid churn.
+
 ## Boot-log vocabulary
 
 ```
