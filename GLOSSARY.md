@@ -65,6 +65,10 @@ A run of consecutive local-calendar days, ending today or yesterday, each contai
 **Covered**:
 A concept with at least one Answered Question for the Learner, counted across Working Surfaces (ADR 0004) — the stats view's covered count names distinct concepts in this state. Hit and Miss flags may overlap: a Covered concept can carry both.
 
+**Zero State**:
+The stats view's rendering when no Answered Question exists yet — an invitation to make the first commit, never zeros or an error. Not the Cold Start regime: that names the resolver's no-history regime, not a view state.
+_Avoid_: empty state, first-day view (for the stats view)
+
 **Selection**:
 One user pick: the (Question, Choice) pair recorded when a user answers. A multi-select Question yields multiple Selections; skipping yields none.
 _Avoid_: answer, submission (for completed picks)

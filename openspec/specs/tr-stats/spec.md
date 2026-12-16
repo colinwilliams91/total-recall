@@ -49,7 +49,7 @@ The concepts-covered count SHALL be the number of distinct user-scoped concept i
 
 #### Scenario: Cross-repo coverage
 - **WHEN** the learner answered questions covering concept X in repo A and concept Y in repos A and B
-- **THEN** concepts covered shows 2, and the repository count shows 2 — eligibility follows the person, per ADR 0004
+- **THEN** concepts covered shows 2, and the repository count shows 2 — the coverage count follows the Learner (user-grained, per ADR 0004)
 
 ### Requirement: Retention outcomes summarize the resurfacing loop
 The retention line SHALL report: Bonus Offers served, Bonus Questions resolved, and Hits among them, plus the number of concepts exited as answered-out and as declined-out.
@@ -62,12 +62,12 @@ The retention line SHALL report: Bonus Offers served, Bonus Questions resolved, 
 - **WHEN** `torec stats` runs against a `memory.db` created before the resurfacing table existed (the read-only path never creates schema)
 - **THEN** the retention line reports zero served, resolved, and exits, and the rest of the view renders normally — no raw SQL error
 
-### Requirement: Zero state renders a friendly first-day view
-When no answered history exists, `torec stats` SHALL render a friendly empty state (no streak, no accuracy rows, an invitation to make the first commit) rather than zeros, an error, or an empty screen.
+### Requirement: Zero State renders a friendly view
+When no answered history exists, `torec stats` SHALL render a friendly Zero State (no streak, no accuracy rows, an invitation to make the first commit) rather than zeros, an error, or an empty screen.
 
 #### Scenario: Fresh install
 - **WHEN** `torec stats` runs against a `memory.db` with no answered questions
-- **THEN** the zero-state view renders and the command exits 0
+- **THEN** the Zero State renders and the command exits 0
 
 ### Requirement: Output renders plain stdout themed with the terminal's own colors
 The output SHALL be plain stdout in the `torec config --show` house style (aligned sections, no TUI), styled through named roles (accent, good, miss, muted, header, retention) defined as lipgloss styles in the theme file `cmd/torec/theme.go`, colored with the terminal's own ANSI semantics — never a bespoke palette. Styling SHALL bind to the rendered stream: when the stream is not a TTY or `NO_COLOR` is set (non-empty, per the standard), output SHALL be plain text with no ANSI sequences; a terminal SHALL render its best supported color profile.

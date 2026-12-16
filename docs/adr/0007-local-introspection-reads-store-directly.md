@@ -36,7 +36,7 @@ state instead of an error — a fresh install is a valid stats state, not a
 failure.
 
 Full design, rejected-alternatives detail, and the read-only invariant:
-[openspec change](../../openspec/changes/torec-stats/design.md).
+[openspec change](../../openspec/changes/archive/2026-12-16-torec-stats/design.md).
 
 ## Consequences
 
