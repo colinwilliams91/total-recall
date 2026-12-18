@@ -76,15 +76,19 @@ jobs:
       - name: Resolve opencode version
         id: version
         run: |
-          # Pinned to v2.5.1 — the exact version the 2026-12-16 green audits
-          # ran on. opencode v2.6.x (first released 2026-12-17) removed the
-          # `github` automation subcommand this workflow drives:
+          # Pinned to 1.19.6 — the exact CLI build the 2026-12-16 green
+          # audits ran on ("Installing opencode version: 1.19.6"). Note the
+          # streams: the installer's metadata endpoint serves the CLI line
+          # (1.x), while this workflow's old gh-release lookup chased the
+          # GitHub release tags (v2.x) — those tags were only ever the cache
+          # key. On 2026-12-17 the endpoint flipped its "latest" to the 2.x
+          # line (v2.6.3), which has no `github` automation subcommand:
           # `opencode github run` dies with "Unexpected positional
-          # argument: run" before posting an audit comment, so the gate
-          # fails on every PR. Unpin deliberately: find the v2.6
-          # replacement for the github-run flow, update the audit step's
-          # invocation, and verify against a real release first.
-          echo "version=v2.5.1" >> "$GITHUB_OUTPUT"
+          # argument: run" before posting an audit comment, failing the
+          # gate on every PR. Unpin deliberately: find the 2.x replacement
+          # for the github-run flow, update the audit step's invocation,
+          # and verify against a real release first.
+          echo "version=1.19.6" >> "$GITHUB_OUTPUT"
 
       - name: Cache opencode
         id: cache
