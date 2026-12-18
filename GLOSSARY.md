@@ -12,6 +12,9 @@ A piece of knowledge extracted from the user's changes; the unit that Total Reca
 **Question**:
 A synthesized prompt testing the user's recall of a Concept. Choice-based; true/false is expressed as a two-choice question, not a separate type.
 
+**Question Synthesis**:
+The engine stage that turns cached Concepts into a queued Question for one synthesis call. A stage inside the Recall Loop, never its name.
+
 **Quiz**:
 The user-facing word for a Question: what the user "gets" on a git event. One quiz is one Question — the word adds no separate structure or state.
 _Avoid_: treating quiz and Question as different things; "quiz" for engine-side state
@@ -22,6 +25,10 @@ One option of a Question.
 **Answer Key**:
 The engine's designation of which Choice(s) are correct for a Question. The key always lives on the Choice rows, never as free text on the Question.
 _Avoid_: "answer" outside of "Answer Key" phrasing
+
+**Recall Loop**:
+The user-facing umbrella for the full cycle: work produces Concepts, Concepts resurface as Questions, and outcomes feed the next round. The boot log's `ARMED` marks the loop configured — never a running daemon; engine language stays stage-specific (Question synthesis, Resurfacing).
+_Avoid_: resurfacing loop, Question synthesis (as names for the umbrella)
 
 **Whiteboard Sessions**:
 Roadmap vocabulary (issue #83): a planned kind of Quiz in which the Learner defends architectural reasoning rather than selecting a Choice. Not shipped — this entry is rewritten when its design resolves.
@@ -93,6 +100,10 @@ _Avoid_: bare "surface" (ambiguates the two)
 
 **Resurfacing**:
 The mechanism that brings a concept back once through the normal ask session: a Hit seeds resurfacing eligibility for that concept (skips and Misses never seed), the elapsed Retention Interval makes it due, and the session may then offer a bonus. Not a second event source — it rides normal commit events.
+
+**Resurfacing Loop**:
+The seeded-eligibility path a Concept rides after a Hit: eligibility, coming Due, the Bonus Offer, and the Exit. Engine-side name for the mechanism behind what the user meets as the Knowledge-Retention Bonus; one of the Recall Loop's stages, never a name for the whole umbrella.
+_Avoid_: recall loop (names the product umbrella, not this mechanism)
 
 **Eligible**:
 A concept whose resurfacing row exists and has not exited: seeded only by a Hit, user-scoped, so a concept seeded in one repo can come due on a commit in another.
