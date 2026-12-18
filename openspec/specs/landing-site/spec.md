@@ -5,11 +5,11 @@ Give the product's launch channels one URL that shows what Total Recall is, the 
 ## Requirements
 
 ### Requirement: The site serves the launch story as one static page
-The landing site SHALL be a single static page served at the project's GitHub Pages URL, presenting its sections in order: hero, How it works, Demo, The research, Install, Privacy, footer. The page SHALL render completely with JavaScript disabled and with no build step executed at deploy time.
+The landing site SHALL be a single static page served at the project's GitHub Pages URL, presenting its sections in order: hero (carrying the install strip), How it works, Demo, The research, Privacy, footer. The page SHALL render completely with JavaScript disabled and with no build step executed at deploy time.
 
 #### Scenario: Sections render in order
 - **WHEN** a visitor opens the project's GitHub Pages URL
-- **THEN** the page presents the hero thesis, the how-it-works loop, the demo section, the research citations, the install path, and the privacy stance, in that order, followed by the footer
+- **THEN** the hero carries the thesis and the install strip, followed by the how-it-works loop, the demo section, the research citations, and the privacy stance, ending with the footer
 
 #### Scenario: No JavaScript required
 - **WHEN** the page is rendered with scripting disabled
