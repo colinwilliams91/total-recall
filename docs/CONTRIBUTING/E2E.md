@@ -166,10 +166,25 @@ git init
 
 # Expected:
 #   TUI: conversation analysis confirm
+#   boot log: "conversation analysis ..... ENABLED" or "DISABLED"
+#   TUI: provider + API key/model forms
+#   boot log: "ai provider ..... <provider / model>"
+#   boot log: "user config ..... ~/.tr/config.yaml"
+#   TUI: autostart confirm
+#   boot log: "daemon autostart ..... ON/OFF"
+#   boot log: "recall loop ..... ARMED"
+#   "Next: cd into your project and run torec repo."
+
+# Install hooks from the scratch repo (init does not install them)
+/path/to/torec repo
+
+# Expected:
 #   TUI: three hook selection confirms (pre-commit / commit-msg / pre-push)
-#   "✓ User config saved to ~/.tr/config.yaml"
-#   "✓ Repo config saved to ./.torec.yaml"
-#   "✓ Installed N hook(s) into ./.git/hooks/"
+#   boot log: "repo config ..... <scratch>/.tr.yaml"
+#   boot log: "<hook> hook ..... INSTALLED" for each enabled hook
+#   boot log: "hooks dir ..... <scratch>/.git/hooks"
+#   boot log: "daemon ..... run 'torec serve'"
+#   boot log: "post-commit hook ..... INSTALLED"
 ```
 
 ```sh

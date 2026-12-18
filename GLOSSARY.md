@@ -81,6 +81,9 @@ _Avoid_: answer, submission (for completed picks)
 The user-side verb: the user selects. All user-facing language uses select/selected.
 _Avoid_: answer, submit (user-facing phrasing)
 
+**Feedback**:
+The ask session's response to an Answered Question — the evaluation (Hit or Miss) with the question's explanation, rendered before the session moves on.
+
 ### Delivery
 
 **Delivery Surface**:
@@ -161,6 +164,15 @@ The baseline-only regime before enough answered history exists: the commit-shape
 
 **Autostart**:
 The opt-in arrangement that starts the daemon at login, so recall works across reboots without the user remembering to serve. The installed artifact is the autostart entry — the platform file (a launchd plist, a systemd user unit, or a Windows Startup-folder script) that `torec init` writes and refreshes on re-run. Autostart only launches the daemon; stopping it and restarting it remain the user's lifecycle actions until the next login.
+
+### Git hooks
+
+**Managed Hook**:
+A Git hook script Total Recall installed itself, stamped with the managed marker so a later `torec repo` recognizes it and overwrites it in place.
+
+**Chained Hook**:
+A user-owned Git hook script that already existed where `torec repo` installs — its body is kept at the top of the Managed Hook, and the recall dispatch follows only if it exits 0. Detected by the absence of the managed marker; never overwritten away.
+_Avoid_: wrapped
 
 ## Notes
 
