@@ -14,11 +14,12 @@
 # push cancels a stale in-flight audit instead of racing it into the thread.
 #
 # The opencode steps below replicate the anomalyco/opencode composite action
-# instead of using it: its internal version lookup curls api.github.com
-# unauthenticated under `-o pipefail`, so a rate-limit or transient failure
-# kills the audit before it runs. `gh`-based lookup is authenticated and
-# retried, and the install is retried — the audit only proceeds once the CLI
-# is actually in place.
+# instead of using it, with one deliberate divergence: the CLI version is
+# PINNED (see the cache step) instead of following the latest release —
+# following "latest" broke the gate once already (v2.6.x, released
+# 2026-12-17/18, rejects the `github run` positional argument this step
+# invokes, killing the audit at startup with no comment). The install is
+# retried — the audit only proceeds once the CLI is actually in place.
 #
 # `github.run_started_at` does not resolve in this context (renders empty), so
 # the audit window is captured with `date -u` into $RUNNER_TEMP — outside the
@@ -59,32 +60,24 @@ jobs:
       - name: Record audit start
         run: date -u -d '2 minutes ago' +%Y-%m-%dT%H:%M:%SZ > "$RUNNER_TEMP/audit-start-time"
 
-      - name: Resolve opencode version
-        id: version
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          version=""
-          for i in 1 2 3; do
-            version="$(gh release view --repo anomalyco/opencode --json tagName --jq .tagName 2>/dev/null || true)"
-            [ -n "$version" ] && break
-            echo "version lookup attempt $i failed; retrying in 5s" >&2
-            sleep 5
-          done
-          echo "version=${version:-latest}" >> "$GITHUB_OUTPUT"
-
+      # Pinned, never "latest": the audit hand-rolls `opencode github run`,
+      # and v2.6.x (released 2026-12-17/18) rejects the `run` positional
+      # argument — the audit dies at startup with no comment (PR #86's
+      # 2026-12-18 run). v2.5.1 is the last release proven against this
+      # step. Bump deliberately, after verifying `opencode github run` still
+      # works; bump the cache key together with the install version.
       - name: Cache opencode
         id: cache
         uses: actions/cache@v4
         with:
           path: ~/.opencode/bin
-          key: opencode-${{ runner.os }}-${{ runner.arch }}-${{ steps.version.outputs.version }}
+          key: opencode-${{ runner.os }}-${{ runner.arch }}-v2.5.1
 
       - name: Install opencode
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
           for i in 1 2 3; do
-            if curl -fsSL https://opencode.ai/install | bash; then
+            if curl -fsSL https://opencode.ai/install | bash -s -- --version v2.5.1; then
               exit 0
             fi
             echo "install attempt $i failed; retrying in 10s" >&2
