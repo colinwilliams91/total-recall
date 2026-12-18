@@ -9,7 +9,7 @@
 
 ## 2. Content sections from approved copy
 
-- [x] 2.1 Add the How-it-works section describing the resurfacing loop in the glossary's pinned terms (commit → Commit Question → Feedback → Bonus Question → the stats view), with a **coming soon** chip for Whiteboard Sessions carrying at most one descriptive line — verify the section's terms against GLOSSARY.md and the chip's naming against issue #83
+- [x] 2.1 Add the How-it-works section describing the Recall Loop in the glossary's pinned terms (commit → Commit Question → Feedback → Bonus Question → the stats view), with a **coming soon** chip for Whiteboard Sessions carrying at most one descriptive line — verify the section's terms against GLOSSARY.md and the chip's naming against issue #83
 - [x] 2.2 Add the Demo section: a static preview frame styled from the tokens whose visible lines (quiz header, choice prompt, skip hint, Feedback, bonus offer) byte-match the current ask-view golden files, labeled as a preview — verify each frame line against `cmd/torec/testdata/TestGoldenAsk*.golden`
 - [x] 2.3 Add the Research section with the README's three citations verbatim plus a link to `docs/DATA.md`, and the Install strip (`go install` path plus Homebrew/Scoop pointing at `docs/INSTALL.md`) — verify the quotes byte-match the README and the install commands match the README's setup block
 - [x] 2.4 Add the Privacy section (the no-telemetry stance in approved wording — "your selections never leave your machine — there is nothing to send") and the footer (GPLv3, Liberapay, repository links) — verify no product claim appears that the README or the marketing repo's claims ledger (`total-recall-marketing/CLAIMS.md`) does not state, and no efficacy number appears anywhere

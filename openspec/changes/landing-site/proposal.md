@@ -17,8 +17,8 @@ shipped on main (resurfacing + stats), the page's claims are now demonstrable.
 - **New static landing site** in `site/` — one page, hand-written HTML/CSS,
   zero build step, zero JavaScript, served at the project's GitHub Pages URL
   (`colinwilliams91.github.io/total-recall/`). Sections, in order: hero (the
-  README's approved thesis lines, verbatim), How it works (the resurfacing
-  loop — commit → Commit Question → Feedback, with a Bonus Question
+  README's approved thesis lines, verbatim), How it works (the Recall
+  Loop — commit → Commit Question → Feedback, with a Bonus Question
   resurfacing later — plus a Whiteboard Sessions **coming soon** chip), Demo
   (a token-styled static quiz frame until the demos repo re-records its
   tapes, then a one-line swap to its hosted GIF), The research (the README's

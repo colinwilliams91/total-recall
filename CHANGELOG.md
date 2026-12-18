@@ -11,8 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Landing site: the project's front door on GitHub Pages — a hand-written,
-  no-build, no-JS static page in `site/` carrying the thesis, the resurfacing
-  loop (with a Whiteboard Sessions coming-soon chip), an ask-session preview
+  no-build, no-JS static page in `site/` carrying the thesis, the Recall
+  Loop (with a Whiteboard Sessions coming-soon chip), an ask-session preview
   whose lines byte-match the TUI goldens until the demo tapes re-record, the
   research citations, the install paths, and the no-telemetry privacy stance.
   Styling maps the design-kit's tokens into a single custom-properties block

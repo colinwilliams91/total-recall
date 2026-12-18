@@ -100,7 +100,7 @@ no `prefers-color-scheme` branching to maintain.
 - Hero and Research: the README's thesis lines and the three citations
   (Stack Overflow 2025, Shen & Tamkin, Anthropic) verbatim, linking to
   `docs/DATA.md` for depth — maintainer-approved wording, cited not forked.
-- How it works: the resurfacing loop described in the glossary's own terms —
+- How it works: the Recall Loop described in the glossary's own terms —
   commit, Commit Question, Feedback, Bonus Question, the stats view —
   with a **coming soon** chip for Whiteboard Sessions (the issue-#83 name),
   one line, no feature claims.
