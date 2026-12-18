@@ -77,17 +77,16 @@ jobs:
         id: version
         run: |
           # Pinned to 1.19.6 — the exact CLI build the 2026-12-16 green
-          # audits ran on ("Installing opencode version: 1.19.6"). Note the
-          # streams: the installer's metadata endpoint serves the CLI line
-          # (1.x), while this workflow's old gh-release lookup chased the
-          # GitHub release tags (v2.x) — those tags were only ever the cache
-          # key. On 2026-12-17 the endpoint flipped its "latest" to the 2.x
-          # line (v2.6.3), which has no `github` automation subcommand:
-          # `opencode github run` dies with "Unexpected positional
-          # argument: run" before posting an audit comment, failing the
-          # gate on every PR. Unpin deliberately: find the 2.x replacement
-          # for the github-run flow, update the audit step's invocation,
-          # and verify against a real release first.
+          # audits ran on. The opencode 2.x line (which the installer's
+          # latest-channel flipped to on 2026-12-17, v2.6.3) has no
+          # `github` automation subcommand: `opencode github run` dies
+          # with "Unexpected positional argument: run" before posting an
+          # audit comment, failing the gate on every PR. The 1.x line was
+          # also pruned from npm (the installer's --version path 404s),
+          # so the install step pulls the immutable GitHub release asset
+          # instead. Unpin deliberately: find the 2.x replacement for the
+          # github-run flow, update the audit step's invocation, and
+          # verify against a real release first.
           echo "version=1.19.6" >> "$GITHUB_OUTPUT"
 
       - name: Cache opencode
@@ -95,9 +94,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.opencode/bin
-          # -pin1 salts the key: the 2026-12-18 unpinned-install run may
-          # have saved a v2.6.x binary under the bare v2.5.1 key. Bump the
-          # salt again if a cache entry ever holds the wrong binary.
+          # Salted key (-pin1): bump the salt if an entry ever holds the
+          # wrong binary, so a bad cache never outlives the fix.
           key: opencode-${{ runner.os }}-${{ runner.arch }}-${{ steps.version.outputs.version }}-pin1
 
       - name: Install opencode
@@ -105,12 +103,20 @@ jobs:
         env:
           OPENCODE_PIN: ${{ steps.version.outputs.version }}
         run: |
+          # The pinned 1.x CLI was pruned from npm when the 2.x line
+          # shipped, so this pulls the immutable release asset directly
+          # (the runner is linux-x64; adjust the asset suffix if that
+          # ever changes). The asset is the same build the 2026-12-16
+          # green audits ran on, verified to carry `opencode github run`.
           for i in 1 2 3; do
-            if curl -fsSL https://opencode.ai/install | bash -s -- --version "${OPENCODE_PIN}"; then
-              if "$HOME/.opencode/bin/opencode" --version 2>/dev/null | grep -q "${OPENCODE_PIN#v}"; then
+            if curl -fsSL -o "$RUNNER_TEMP/opencode.tar.gz" \
+              "https://github.com/anomalyco/opencode/releases/download/v${OPENCODE_PIN}/opencode-linux-x64.tar.gz"; then
+              mkdir -p "$HOME/.opencode/bin"
+              if tar -xzf "$RUNNER_TEMP/opencode.tar.gz" -C "$HOME/.opencode/bin" opencode \
+                && "$HOME/.opencode/bin/opencode" --version 2>/dev/null | grep -qx "${OPENCODE_PIN}"; then
                 exit 0
               fi
-              echo "installer produced a version other than ${OPENCODE_PIN}; retrying" >&2
+              echo "asset did not yield opencode ${OPENCODE_PIN}; retrying" >&2
             fi
             echo "install attempt $i failed; retrying in 10s" >&2
             sleep 10
