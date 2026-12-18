@@ -172,9 +172,17 @@ func (inst *Installer) InstallBat(hookName string) error {
 	return os.WriteFile(batPath, []byte(content), 0o644)
 }
 
-// InstallEnabled installs hooks for each hook enabled in hooks config.
-// Reports which hooks were installed and whether any existing hooks were chained.
-func (inst *Installer) InstallEnabled(hooks config.HooksConfig) (installed []string, err error) {
+// HookInstall reports one enabled hook's install outcome. Presentation
+// stays with the caller; the installer only reports what happened.
+type HookInstall struct {
+	Name    string
+	Chained bool // chained around an existing unmanaged hook
+}
+
+// InstallEnabled installs hooks for each hook enabled in hooks config and
+// returns which were installed and whether any existing hooks were chained.
+func (inst *Installer) InstallEnabled(hooks config.HooksConfig) ([]HookInstall, error) {
+	installed := []HookInstall{}
 	for _, name := range hookNames {
 		var enabled bool
 		switch name {
@@ -196,13 +204,7 @@ func (inst *Installer) InstallEnabled(hooks config.HooksConfig) (installed []str
 		if err := inst.InstallBat(name); err != nil {
 			return installed, fmt.Errorf("installing %s.bat: %w", name, err)
 		}
-		installed = append(installed, name)
-
-		if chained {
-			fmt.Printf("  ↪ %s: installed (chained with existing hook)\n", name)
-		} else {
-			fmt.Printf("  ✓ %s: installed\n", name)
-		}
+		installed = append(installed, HookInstall{Name: name, Chained: chained})
 	}
 	return installed, nil
 }

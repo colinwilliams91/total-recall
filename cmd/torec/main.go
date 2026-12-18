@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"net/url"
@@ -165,7 +166,12 @@ func repoCmd() *cobra.Command {
 }
 
 func runInit() error {
+	out := os.Stdout
+
+	writeSplashHeader(out, version)
+
 	checkTorecOnPath()
+	writeBootStep(out, "torec on PATH", "OK")
 
 	cfgPath, err := config.UserConfigPath()
 	if err != nil {
@@ -189,10 +195,7 @@ func runInit() error {
 
 	form := newHuhForm(
 		huh.NewGroup(
-			huh.NewConfirm().
-				Title("🧠  Enable conversation analysis?").
-				Description(conversationAnalysisPrompt).
-				Value(&enableConversationAnalysis),
+			confirmField("🧠  Enable conversation analysis?", conversationAnalysisPrompt, &enableConversationAnalysis),
 		),
 	)
 
@@ -201,42 +204,53 @@ func runInit() error {
 	}
 
 	cfg.Privacy.ConversationAnalysis = enableConversationAnalysis
+	if enableConversationAnalysis {
+		writeBootStep(out, "conversation analysis", "ENABLED")
+	} else {
+		writeBootStep(out, "conversation analysis", "DISABLED")
+	}
 
 	if err := runInitAI(&cfg); err != nil {
 		return fmt.Errorf("AI provider setup: %w", err)
 	}
+	writeBootStep(out, "ai provider", aiProviderStatus(&cfg))
 
 	if err := config.WriteUserConfig(&cfg); err != nil {
 		return fmt.Errorf("writing config: %w", err)
 	}
+	writeBootStep(out, "user config", cfgPath)
 
-	fmt.Printf("✓ User config saved to %s\n", cfgPath)
-	if enableConversationAnalysis {
-		fmt.Println("  Conversation analysis: enabled")
-	} else {
-		fmt.Println("  Conversation analysis: disabled (enable anytime in ~/.tr/config.yaml)")
-	}
-
-	if err := runInitAutostart(&cfg); err != nil {
+	if err := runInitAutostart(out, &cfg); err != nil {
 		return fmt.Errorf("daemon autostart setup: %w", err)
 	}
 
+	writeBootStep(out, "recall loop", "ARMED")
+
 	fmt.Println("\nNext: cd into your project and run torec repo.")
 	return nil
+}
+
+// aiProviderStatus renders the configured provider and model for the boot
+// log's ai-provider line. Some providers (custom) leave the model empty, in
+// which case the provider name stands alone.
+func aiProviderStatus(cfg *config.UserConfig) string {
+	if cfg.AI.Model == "" {
+		return cfg.AI.Provider
+	}
+	return cfg.AI.Provider + " / " + cfg.AI.Model
 }
 
 // runInitAutostart offers (opt-in, default No) to start the daemon at
 // login/reboot. Declining never removes an existing autostart entry — init
 // is the installer, not the uninstaller — but it surfaces the leftover so
 // the user isn't left with an unnoticed running daemon after opting out.
-func runInitAutostart(cfg *config.UserConfig) error {
+func runInitAutostart(out io.Writer, cfg *config.UserConfig) error {
 	var enableAutostart bool
 	form := newHuhForm(
 		huh.NewGroup(
-			huh.NewConfirm().
-				Title("🚀  Start the daemon automatically at login?").
-				Description("Keeps recall questions flowing across reboots without you running 'torec serve'.\n'torec stop' still works — autostart only kicks in again at the next login.").
-				Value(&enableAutostart),
+			confirmField("🚀  Start the daemon automatically at login?",
+				"Keeps recall questions flowing across reboots without you running 'torec serve'.\n'torec stop' still works — autostart only kicks in again at the next login.",
+				&enableAutostart),
 		),
 	)
 	if err := form.Run(); err != nil {
@@ -244,13 +258,16 @@ func runInitAutostart(cfg *config.UserConfig) error {
 	}
 
 	if !enableAutostart {
+		writeBootStep(out, "daemon autostart", "OFF")
 		if path, err := autostart.FilePath(); err == nil {
 			if _, statErr := os.Stat(path); statErr == nil {
-				fmt.Println("  Existing daemon autostart left in place at " + path)
+				fmt.Fprintln(out, "  Existing daemon autostart left in place at "+path)
 			}
 		}
 		return nil
 	}
+
+	writeBootStep(out, "daemon autostart", "ON")
 
 	selfPath, err := autostart.SelfPath()
 	if err != nil {
@@ -260,17 +277,17 @@ func runInitAutostart(cfg *config.UserConfig) error {
 	if err != nil {
 		return fmt.Errorf("installing autostart entry: %w", err)
 	}
-	fmt.Printf("✓ Daemon autostart installed at %s\n", path)
+	fmt.Fprintf(out, "  Installed at %s\n", path)
 
 	if err := autostart.Enable(); err != nil {
-		fmt.Printf("  ⚠  Could not register it automatically: %v\n", err)
+		fmt.Fprintf(out, "  ⚠  Could not register it automatically: %v\n", err)
 	}
 
 	// An env:-pattern key is the init default, but a login-started daemon
 	// does not inherit shell exports — without platform-specific exposure
 	// the daemon binds :7331 with no provider after the first reboot.
 	if advice, ok := autostart.ServiceEnvAdvisory(cfg.AI.APIKey); ok {
-		fmt.Printf("  ⚠  Your API key is an environment reference (%s), which the login-started daemon cannot see from your shell profile:\n     %s\n",
+		fmt.Fprintf(out, "  ⚠  Your API key is an environment reference (%s), which the login-started daemon cannot see from your shell profile:\n     %s\n",
 			cfg.AI.APIKey, advice)
 	}
 	return nil
@@ -305,18 +322,15 @@ func runRepo() error {
 
 	hookForm := newHuhForm(
 		huh.NewGroup(
-			huh.NewConfirm().
-				Title("Enable pre-commit hook?").
-				Description("Triggers a recall check on every commit. Highest signal — runs most frequently.").
-				Value(&preCommit),
-			huh.NewConfirm().
-				Title("Enable commit-msg hook?").
-				Description("No-op on its own — pre-commit handles all recall dispatch on commit. Enable only to chain an existing commit-msg hook.").
-				Value(&commitMsg),
-			huh.NewConfirm().
-				Title("Enable pre-push hook?").
-				Description("Architecture-level recall across all commits in the push. Less frequent.").
-				Value(&prePush),
+			confirmField("Enable pre-commit hook?",
+				"Triggers a recall check on every commit. Highest signal — runs most frequently.",
+				&preCommit),
+			confirmField("Enable commit-msg hook?",
+				"No-op on its own — pre-commit handles all recall dispatch on commit. Enable only to chain an existing commit-msg hook.",
+				&commitMsg),
+			confirmField("Enable pre-push hook?",
+				"Architecture-level recall across all commits in the push. Less frequent.",
+				&prePush),
 		),
 	)
 
@@ -337,7 +351,9 @@ func runRepo() error {
 	if err := config.WriteRepoConfig(repoRoot, repoCfg); err != nil {
 		return fmt.Errorf("writing .tr.yaml: %w", err)
 	}
-	fmt.Printf("✓ Repo config saved to %s/.tr.yaml\n", repoRoot)
+	out := os.Stdout
+
+	writeBootStep(out, "repo config", filepath.Join(repoRoot, ".tr.yaml"))
 
 	installer := hooks.NewInstaller(repoRoot, hooksDir)
 	installed, err := installer.InstallEnabled(repoCfg.Hooks)
@@ -345,10 +361,17 @@ func runRepo() error {
 		return fmt.Errorf("installing hooks: %w", err)
 	}
 	if len(installed) == 0 {
-		fmt.Println("  No hooks enabled — skipping hook installation.")
+		writeBootStep(out, "hooks", "none enabled")
 	} else {
-		fmt.Printf("✓ Installed %d hook(s) into %s\n", len(installed), hooksDir)
-		fmt.Println("  Start the daemon with: torec serve")
+		for _, h := range installed {
+			status := "INSTALLED"
+			if h.Chained {
+				status = "INSTALLED (chained)"
+			}
+			writeBootStep(out, h.Name+" hook", status)
+		}
+		writeBootStep(out, "hooks dir", hooksDir)
+		writeBootStep(out, "daemon", "run 'torec serve'")
 	}
 
 	fmt.Println()
@@ -368,7 +391,7 @@ func runRepo() error {
 	if err := os.WriteFile(postCommitPath, []byte(buildPostCommitHookScript(selfPath)), 0o755); err != nil {
 		fmt.Printf("  ⚠  Could not install post-commit hook: %v\n", err)
 	} else {
-		fmt.Println("✓ Installed post-commit hook")
+		writeBootStep(out, "post-commit hook", "INSTALLED")
 	}
 
 	return nil
