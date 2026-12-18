@@ -91,14 +91,22 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.opencode/bin
-          key: opencode-${{ runner.os }}-${{ runner.arch }}-${{ steps.version.outputs.version }}
+          # -pin1 salts the key: the 2026-12-18 unpinned-install run may
+          # have saved a v2.6.x binary under the bare v2.5.1 key. Bump the
+          # salt again if a cache entry ever holds the wrong binary.
+          key: opencode-${{ runner.os }}-${{ runner.arch }}-${{ steps.version.outputs.version }}-pin1
 
       - name: Install opencode
         if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          OPENCODE_PIN: ${{ steps.version.outputs.version }}
         run: |
           for i in 1 2 3; do
-            if curl -fsSL https://opencode.ai/install | bash; then
-              exit 0
+            if curl -fsSL https://opencode.ai/install | bash -s -- --version "${OPENCODE_PIN}"; then
+              if "$HOME/.opencode/bin/opencode" --version 2>/dev/null | grep -q "${OPENCODE_PIN#v}"; then
+                exit 0
+              fi
+              echo "installer produced a version other than ${OPENCODE_PIN}; retrying" >&2
             fi
             echo "install attempt $i failed; retrying in 10s" >&2
             sleep 10
