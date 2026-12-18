@@ -23,6 +23,9 @@ One option of a Question.
 The engine's designation of which Choice(s) are correct for a Question. The key always lives on the Choice rows, never as free text on the Question.
 _Avoid_: "answer" outside of "Answer Key" phrasing
 
+**Whiteboard Sessions**:
+Roadmap vocabulary (issue #83): a planned kind of Quiz in which the Learner defends architectural reasoning rather than selecting a Choice. Not shipped — this entry is rewritten when its design resolves.
+
 ### Difficulty
 
 **Difficulty Level**:
