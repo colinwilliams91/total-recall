@@ -1,0 +1,252 @@
+/* Total Recall — landing site stylesheet
+ *
+ * Every color on the page resolves through this file's two custom-property
+ * blocks. The first block is the single mapping of the design-kit token set;
+ * its source of truth is total-recall-design-kit/tokens/tokens.json (v1.0.0)
+ * and raw hex values appear nowhere else in this file. Change a token there
+ * first, then mirror it here — never the reverse, and never a color that
+ * does not exist there.
+ *
+ * Typography per tokens.json typography.*: IBM Plex Mono primary with the
+ * full monospace fallback chain; Press Start 2P only for tiny decorative
+ * labels (chips, section eyebrows). The page is dark-only by design
+ * (docs/adr/0008) and renders fully with webfonts unavailable.
+ */
+
+:root {
+  /* Palette tokens — tokens.json color.* (raw hex lives only in this block) */
+  --void:           #071311; /* color.foundation.void           */
+  --deep-forest:    #102A24; /* color.foundation.deepForest     */
+  --raised-surface: #1C4036; /* color.foundation.raisedSurface  */
+  --antique-gold:   #E6A51F; /* color.brand.antiqueGold        */
+  --parchment:      #F1DCA4; /* color.brand.parchment          */
+  --muted-gold:     #B8863B; /* color.brand.mutedGold          */
+  --electric-teal:  #25C7AE; /* color.accent.electricTeal      */
+  --terminal-green: #3AD18B; /* color.accent.terminalGreen    */
+  --neon-magenta:   #F02D79; /* color.accent.neonMagenta      */
+  --muted-text:     #A3A68E; /* color.utility.mutedText        */
+  --alert-red:      #D65A42; /* color.utility.alertRed         */
+  --circuit-gray:   #65766F; /* color.utility.circuitGray      */
+
+  /* Semantic roles — tokens.json semantic.* (rules consume these) */
+  --background:     var(--void);
+  --surface:        var(--deep-forest);
+  --surface-raised: var(--raised-surface);
+  --text-primary:   var(--parchment);
+  --text-secondary: var(--muted-text);
+  --border:         var(--muted-gold);
+  --border-subtle:  var(--circuit-gray);
+  --selection-bg:   var(--antique-gold);
+  --selection-fg:   var(--void);
+  --info:           var(--electric-teal);
+  --success:        var(--terminal-green);
+  --warning:        var(--antique-gold);
+  --error:          var(--neon-magenta);
+  --disabled:       var(--circuit-gray);
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--background); }
+
+body {
+  margin: 0;
+  padding: 0 0 3rem;
+  background: var(--background);
+  color: var(--text-primary);
+  font-family: "IBM Plex Mono", "JetBrains Mono", "Cascadia Mono", "Consolas", monospace;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.wrap {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+a { color: var(--info); text-decoration: underline; text-underline-offset: 0.2em; }
+a:hover, a:focus { color: var(--warning); }
+
+code { color: var(--warning); }
+
+/* ── Hero ──────────────────────────────────────────────────────────── */
+
+.hero { text-align: center; padding: 3rem 0 2rem; }
+
+.logo {
+  display: block;
+  width: min(21rem, 62vw);
+  height: auto;
+  margin: 0 auto 1.5rem;
+}
+
+.thesis {
+  margin: 0 auto 1rem;
+  max-width: 42rem;
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+.thesis p { margin: 0.35rem 0; }
+
+.tagline {
+  margin: 0 0 2rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.tagline strong { color: var(--warning); }
+
+.install-strip {
+  text-align: left;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0.9rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+}
+
+.install-strip .cmd { margin: 0.2rem 0; white-space: pre; }
+.install-strip .prompt { color: var(--success); font-weight: 700; }
+.install-strip .comment { color: var(--text-secondary); }
+.install-strip .more { margin: 0.6rem 0 0; color: var(--text-secondary); }
+
+/* ── Sections ──────────────────────────────────────────────────────── */
+
+section { border-top: 1px solid var(--border-subtle); padding: 2rem 0 2.5rem; }
+
+.eyebrow {
+  display: block;
+  margin: 0 0 1.1rem;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--info);
+}
+
+/* ── How it works ───────────────────────────────────────────────────── */
+
+.loop {
+  list-style: none;
+  margin: 0;
+  padding: 1rem 1.2rem;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.loop li { margin: 0.45rem 0; }
+
+.loop .n {
+  display: inline-block;
+  width: 1.6rem;
+  color: var(--warning);
+  font-weight: 700;
+}
+
+.loop .term { color: var(--text-primary); font-weight: 700; }
+.loop .note { color: var(--text-secondary); }
+
+.roadmap { margin: 1.2rem 0 0; }
+
+.chip {
+  display: inline-block;
+  padding: 0.28rem 0.5rem;
+  border: 1px solid var(--warning);
+  color: var(--warning);
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.5rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.roadmap .note { color: var(--text-secondary); margin-left: 0.6rem; }
+
+/* ── Demo ───────────────────────────────────────────────────────────── */
+
+.demo-frame {
+  margin: 0;
+  background: var(--background);
+  border: 1px solid var(--border);
+}
+
+.demo-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.6rem;
+  background: var(--surface-raised);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.demo-bar .dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; }
+.demo-bar .dot--error { background: var(--error); }
+.demo-bar .dot--warning { background: var(--warning); }
+.demo-bar .dot--success { background: var(--success); }
+.demo-bar .title { color: var(--text-secondary); font-size: 0.85rem; }
+
+.demo-body {
+  margin: 0;
+  padding: 0.9rem 1.1rem 1.1rem;
+  overflow-x: auto;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  white-space: pre;
+  color: var(--text-primary);
+}
+
+.demo-body .ok { color: var(--success); font-weight: 700; }
+.demo-body .explain { color: var(--text-secondary); }
+
+.demo-caption { margin: 0.8rem 0 0; color: var(--text-secondary); }
+.demo-caption .chip { margin-right: 0.6rem; }
+
+.demo-gif { display: block; max-width: 100%; }
+
+/* ── Research ───────────────────────────────────────────────────────── */
+
+.research-quote {
+  margin: 1.4rem 0 0.35rem;
+  padding: 0.1rem 0 0.1rem 1rem;
+  border-left: 2px solid var(--border);
+  color: var(--text-primary);
+}
+
+.research-cite { margin: 0 0 0.35rem 1rem; color: var(--text-secondary); }
+
+.research-more { margin: 1.4rem 0 0; color: var(--text-secondary); }
+
+/* ── Privacy ───────────────────────────────────────────────────────── */
+
+.privacy-quote {
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--info);
+}
+
+.privacy-points { margin: 0; padding-left: 1.2rem; }
+.privacy-points li { margin: 0.3rem 0; color: var(--text-secondary); }
+.privacy-points strong { color: var(--text-primary); }
+
+/* ── Footer ─────────────────────────────────────────────────────────── */
+
+footer {
+  border-top: 1px solid var(--border-subtle);
+  padding: 1.6rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+footer p { margin: 0.3rem 0; }
+
+/* ── Narrow viewports ───────────────────────────────────────────────── */
+
+@media (max-width: 40rem) {
+  body { font-size: 0.95rem; }
+  .demo-body { font-size: 0.72rem; }
+  .tagline { font-size: 1.1rem; }
+}

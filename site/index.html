@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Total Recall — AI can write the code. Total-Recall makes sure you're still learning from it.</title>
+  <meta name="description" content="Total-Recall reinforces software engineering knowledge through short, diff-aware quizzes triggered by your normal Git workflow.">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,700;1,400&family=Press+Start+2P&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="hero wrap">
+  <img class="logo" src="assets/total-recall-logo.png" alt="Total Recall logo" width="800" height="800">
+
+  <blockquote class="thesis">
+    <p><em>AI coding assistants make us faster while we slowly forget the fundamentals.</em></p>
+    <p><em>Total-Recall reinforces software engineering knowledge through short, diff-aware quizzes triggered by your normal Git workflow.</em></p>
+  </blockquote>
+
+  <p class="tagline"><strong>AI can write the code. Total-Recall makes sure you're still learning from it.</strong></p>
+
+  <div class="install-strip">
+    <div class="cmd"><span class="prompt">$</span> brew install --cask total-recall <span class="comment"># macOS (Homebrew)</span></div>
+    <div class="cmd"><span class="prompt">$</span> scoop install total-recall <span class="comment"># Windows (Scoop)</span></div>
+    <div class="cmd"><span class="prompt">$</span> go install github.com/colinwilliams91/total-recall/cmd/torec@latest <span class="comment"># any platform with Go</span></div>
+    <div class="cmd"><span class="prompt">$</span> torec init <span class="comment"># then: torec serve, and `torec repo` in a project</span></div>
+    <p class="more">No Go? The release archives work too — full steps in <a href="https://github.com/colinwilliams91/total-recall/blob/main/docs/INSTALL.md">docs/INSTALL.md</a>.</p>
+  </div>
+</header>
+
+<section id="how-it-works" class="wrap">
+  <span class="eyebrow">How it works</span>
+
+  <ol class="loop">
+    <li><span class="n">1</span> <span class="term">You commit.</span> <span class="note">The normal Git workflow — nothing extra to remember.</span></li>
+    <li><span class="n">2</span> <span class="term">A Commit Question.</span> <span class="note">Synthesized from your own diff, asked right after the commit resolves.</span></li>
+    <li><span class="n">3</span> <span class="term">Feedback.</span> <span class="note">Hit or Miss, with the explanation.</span></li>
+    <li><span class="n">4</span> <span class="term">A Bonus Question.</span> <span class="note">The concept resurfaces once, when its Retention Interval elapses — opt in with y.</span></li>
+    <li><span class="n">5</span> <span class="term">The stats view.</span> <span class="note"><code>torec stats</code> — your Streak, Accuracy, and Covered concepts, read from the local store.</span></li>
+  </ol>
+
+  <div class="roadmap">
+    <span class="chip">Coming soon</span>
+    <span class="note">Whiteboard Sessions — architectural defense quizzes, inspired by the whiteboard test.</span>
+  </div>
+</section>
+
+<section id="demo" class="wrap">
+  <span class="eyebrow">Demo</span>
+
+  <div class="demo-frame">
+    <div class="demo-bar">
+      <span class="dot dot--error"></span>
+      <span class="dot dot--warning"></span>
+      <span class="dot dot--success"></span>
+      <span class="title">total-recall</span>
+    </div>
+    <pre class="demo-body">🧠🤖 Total-Recall Check
+──────────────────────────────────────
+  What does DRY stand for?
+  1. Don't Repeat Yourself
+  2. Don't Run Yaks
+  3. Digital Repository YAML
+  4. Deferred Runtime Yielding
+──────────────────────────────────────
+[1-4] or Enter to skip: 1
+
+<span class="ok">✓ Correct.</span>
+
+<span class="explain">  DRY exists to keep one source of truth — duplication is where divergent bugs breed.</span>
+
+🧠💗 Knowledge retention bonus
+──────────────────────────────────────
+  the DRY (Don't Repeat Yourself) principle
+──────────────────────────────────────
+Would you like a bonus question to boost your knowledge retention? y/n</pre>
+  </div>
+
+  <!-- demo-swap seam — the demos-repo tapes workstream owns this line:
+       when total-recall-demos publishes its hosted GIF, delete the
+       .demo-frame block above and swap in this single line:
+
+       <img class="demo-gif" src="https://github.com/colinwilliams91/total-recall-demos/releases/download/demos-v2/demo-a-full-flow.gif" alt="Total Recall in action: commit, Commit Question, Feedback, Bonus Question">
+
+       Nothing else in this section changes. -->
+
+  <p class="demo-caption"><span class="chip">Preview</span> A still preview of the ask session — every line matches the real TUI's golden views. The recorded GIF lands here when the demo tapes are re-recorded.</p>
+</section>
+
+<section id="research" class="wrap">
+  <span class="eyebrow">The research</span>
+
+  <blockquote class="research-quote">
+    <p>84% of developers are using AI tools this year.</p>
+  </blockquote>
+  <p class="research-cite">— <a href="https://survey.stackoverflow.co/2025/ai#sentiment-and-usage-ai-select-ai-select">Stack Overflow's developer survey 2025</a></p>
+
+  <blockquote class="research-quote">
+    <p>We find that AI use impairs conceptual understanding, code reading, and debugging abilities... For a 27-point quiz, this translates into a 17% score difference or 2 [letter] grade points.</p>
+  </blockquote>
+  <p class="research-cite">— <a href="https://arxiv.org/pdf/2601.20245">How AI Impacts Skill Formation</a>, arXiv — Judy Hanwen Shen, Alex Tamkin</p>
+
+  <blockquote class="research-quote">
+    <p>We found that using AI assistance led to a statistically significant decrease in mastery... AI may accelerate productivity while inhibiting skills formation.</p>
+  </blockquote>
+  <p class="research-cite">— <a href="https://www.anthropic.com/research/AI-assistance-coding-skills">How AI assistance impacts the formation of coding skills</a> — Anthropic Research Team</p>
+
+  <p class="research-more">More findings and links: <a href="https://github.com/colinwilliams91/total-recall/blob/main/docs/DATA.md">docs/DATA.md</a>.</p>
+</section>
+
+<section id="privacy" class="wrap">
+  <span class="eyebrow">Privacy</span>
+
+  <p class="privacy-quote">Your selections never leave your machine — there is nothing to send.</p>
+
+  <ul class="privacy-points">
+    <li><strong>Zero telemetry.</strong> No analytics, no update checks, no network calls from the stats path — ever.</li>
+    <li><strong>Local by design.</strong> Your history lives in one local SQLite file (<code>memory.db</code>), and <code>torec stats</code> reads it without touching it.</li>
+    <li><strong>Your keys, your models.</strong> Questions are synthesized through your own provider key (BYOK) — local models work too.</li>
+  </ul>
+</section>
+
+<footer class="wrap">
+  <p>Total Recall is free software under the <a href="https://github.com/colinwilliams91/total-recall/blob/main/LICENSE">GNU GPLv3</a> — always OSS.</p>
+  <p><a href="https://github.com/colinwilliams91/total-recall">GitHub</a> · <a href="https://github.com/colinwilliams91/total-recall/blob/main/docs/CONTRIBUTING/CONTRIBUTING.md">Contributing</a> · <a href="https://liberapay.com/colin-williams-dev/">Liberapay</a></p>
+</footer>
+
+</body>
+</html>
