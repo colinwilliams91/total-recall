@@ -31,7 +31,7 @@ The user-facing umbrella for the full cycle: work produces Concepts, Concepts re
 _Avoid_: resurfacing loop, Question synthesis (as names for the umbrella)
 
 **Whiteboard Sessions**:
-Roadmap vocabulary (issue #83): a planned kind of Quiz in which the Learner defends architectural reasoning rather than selecting a Choice. Not shipped — this entry is rewritten when its design resolves.
+Roadmap vocabulary (issue #83): a planned kind of Quiz about defending architectural reasoning. Not shipped, and its Question shape is not yet designed — this entry is rewritten when the design resolves.
 
 ### Difficulty
 
