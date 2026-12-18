@@ -38,22 +38,22 @@ The page's product claims SHALL carry only approved wording: the hero thesis and
 - **THEN** every product statement is either README-verbatim or ledger-approved, and no efficacy number appears that no source states
 
 ### Requirement: The demo section is honest before the demo GIF exists
-Until the demo tapes refresh publishes a hosted GIF, the demo section SHALL render a static preview frame styled with the design tokens whose visible lines match the ask TUI's current golden views, labeled as a preview — not presented as recorded footage. When the hosted GIF exists, the section SHALL accept it with a one-line change.
+Until the demos repo (`total-recall-demos`) re-records its tapes and publishes a hosted GIF, the demo section SHALL render a static preview frame styled with the design tokens whose visible lines match the ask TUI's current golden views, labeled as a preview — not presented as recorded footage. When the hosted GIF exists, the section SHALL accept it with a one-line change.
 
 #### Scenario: Preview frame before the tapes
-- **WHEN** the demo section renders before the demo tapes refresh has published its GIF
+- **WHEN** the demo section renders before the demos repo has re-recorded its tapes and published the hosted GIF
 - **THEN** a token-styled static frame shows the quiz flow's current lines, marked as a preview, and nothing on the page claims to be recorded footage
 
 #### Scenario: One-line swap after the tapes
-- **WHEN** the demo tapes refresh publishes its hosted GIF
+- **WHEN** the demos repo publishes the re-recorded hosted GIF
 - **THEN** replacing the preview with the real footage is a one-line change to the page
 
 ### Requirement: How-it-works uses the pinned loop vocabulary and marks the roadmap honestly
-The how-it-works section SHALL describe the retention loop in the glossary's own terms — commit, Commit Question, feedback, Bonus Question resurfacing, the stats view — and SHALL mark Whiteboard Sessions as coming soon without describing it as an available feature.
+The how-it-works section SHALL describe the resurfacing loop in the glossary's own terms — commit, Commit Question, Feedback, Bonus Question, the stats view — and SHALL mark Whiteboard Sessions as coming soon without describing it as an available feature.
 
 #### Scenario: Loop naming matches the glossary
 - **WHEN** the how-it-works section describes the loop
-- **THEN** it names the Commit Question, the Bonus Question, resurfacing, and the stats view in their pinned senses, without renaming or blending them
+- **THEN** it names the Commit Question, the Feedback, the Bonus Question, resurfacing, and the stats view in their pinned senses, without renaming or blending them
 
 #### Scenario: Coming-soon is not a feature claim
 - **WHEN** Whiteboard Sessions appears in the how-it-works section

@@ -77,6 +77,9 @@ _Avoid_: answer, submission (for completed picks)
 The user-side verb: the user selects. All user-facing language uses select/selected.
 _Avoid_: answer, submit (user-facing phrasing)
 
+**Feedback**:
+The ask session's response to an Answered Question — the evaluation (Hit or Miss) with the question's explanation, rendered before the session moves on.
+
 ### Delivery
 
 **Delivery Surface**:

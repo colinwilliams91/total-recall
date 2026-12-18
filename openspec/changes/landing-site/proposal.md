@@ -6,7 +6,8 @@ GTM Wave C1 calls for "a simple site (or GitHub Pages) carrying the manifesto
 thesis", and every launch channel (Show HN, Reddit, MCP directories) needs one
 URL that shows what the product is, the research behind it, and how to install.
 The README is deliberately contributor-curated and GitHub-rendered docs are not
-a launch page; the marketing repo's launch kit carries the item as
+a launch page; the marketing repo (`total-recall-marketing`) carries the item
+in its launch kit as
 "Landing page (GitHub Pages): thesis, demo, research citations, install,
 privacy stance" — unchecked, and gated on nothing but itself. With Wave B
 shipped on main (resurfacing + stats), the page's claims are now demonstrable.
@@ -16,11 +17,12 @@ shipped on main (resurfacing + stats), the page's claims are now demonstrable.
 - **New static landing site** in `site/` — one page, hand-written HTML/CSS,
   zero build step, zero JavaScript, served at the project's GitHub Pages URL
   (`colinwilliams91.github.io/total-recall/`). Sections, in order: hero (the
-  README's approved thesis lines, verbatim), How it works (the commit →
-  Commit Question → feedback → Bonus Question resurfacing loop, plus a
-  Whiteboard Sessions **coming soon** chip), Demo (a token-styled static quiz
-  frame until the demo tapes refresh lands, then a one-line swap to the demos
-  repo's hosted GIF), The research (the README's three citations verbatim,
+  README's approved thesis lines, verbatim), How it works (the resurfacing
+  loop — commit → Commit Question → Feedback, with a Bonus Question
+  resurfacing later — plus a Whiteboard Sessions **coming soon** chip), Demo
+  (a token-styled static quiz frame until the demos repo re-records its
+  tapes, then a one-line swap to its hosted GIF), The research (the README's
+  three citations verbatim,
   linking to docs/DATA.md), Install (the `go install` path plus
   Homebrew/Scoop pointers to docs/INSTALL.md), Privacy stance (no telemetry —
   selections never leave the machine), and a footer (GPLv3, Liberapay, repo).
@@ -57,8 +59,8 @@ commit path.
 ### Modified Capabilities
 
 - *(none)* — the site adds a new surface; no existing capability's behavior
-  changes. The TUI keeps plain LipGloss defaults (no bespoke palette work
-  here at all).
+  changes. The TUI keeps its existing named-role ANSI theme (`cmd/torec/theme.go`,
+  the tr-stats spec's contract) — no brand-palette work here.
 
 ## Impact
 
@@ -69,9 +71,10 @@ commit path.
 - **Dependencies**: none. Fonts load via a standard stylesheet link with
   full monospace fallback chains; the page remains entirely readable without
   them or without network access to font CDNs.
-- **Downstream**: the marketing repo's launch kit lands its landing-page
-  checklist item; the queued tapes workstream later swaps the demo image to
-  the demos repo's release-asset URL (a one-line change); GTM C1's remaining
+- **Downstream**: the marketing repo (`total-recall-marketing`) lands its
+  launch-kit landing-page checklist item; the queued demos-repo tapes
+  workstream later swaps the demo image to the hosted release-asset URL
+  (a one-line change); GTM C1's remaining
   items (launch channels, `v1.0.0` tag) reference this URL.
 
 ## Non-goals

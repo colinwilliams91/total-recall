@@ -9,12 +9,12 @@
 
 ## 2. Content sections from approved copy
 
-- [ ] 2.1 Add the How-it-works section describing the loop in the glossary's pinned terms (commit → Commit Question → feedback → Bonus Question resurfacing → the stats view), with a **coming soon** chip for Whiteboard Sessions carrying at most one descriptive line — verify the section's terms against GLOSSARY.md and the chip's naming against issue #83
-- [ ] 2.2 Add the Demo section: a static preview frame styled from the tokens whose visible lines (quiz header, choice prompt, skip hint, feedback, bonus offer) byte-match the current ask-view golden files, labeled as a preview — verify each frame line against `cmd/torec/testdata/TestGoldenAsk*.golden`
+- [ ] 2.1 Add the How-it-works section describing the resurfacing loop in the glossary's pinned terms (commit → Commit Question → Feedback → Bonus Question → the stats view), with a **coming soon** chip for Whiteboard Sessions carrying at most one descriptive line — verify the section's terms against GLOSSARY.md and the chip's naming against issue #83
+- [ ] 2.2 Add the Demo section: a static preview frame styled from the tokens whose visible lines (quiz header, choice prompt, skip hint, Feedback, bonus offer) byte-match the current ask-view golden files, labeled as a preview — verify each frame line against `cmd/torec/testdata/TestGoldenAsk*.golden`
 - [ ] 2.3 Add the Research section with the README's three citations verbatim plus a link to `docs/DATA.md`, and the Install strip (`go install` path plus Homebrew/Scoop pointing at `docs/INSTALL.md`) — verify the quotes byte-match the README and the install commands match the README's setup block
-- [ ] 2.4 Add the Privacy section (the no-telemetry stance in approved wording — "your selections never leave your machine — there is nothing to send") and the footer (GPLv3, Liberapay, repository links) — verify no product claim appears that the README or the marketing claims ledger does not state, and no efficacy number appears anywhere
+- [ ] 2.4 Add the Privacy section (the no-telemetry stance in approved wording — "your selections never leave your machine — there is nothing to send") and the footer (GPLv3, Liberapay, repository links) — verify no product claim appears that the README or the marketing repo's claims ledger (`total-recall-marketing/CLAIMS.md`) does not state, and no efficacy number appears anywhere
 
-## 3. Demo swap seam for the tapes workstream
+## 3. Demo swap seam for the demos-repo tapes workstream
 
 - [ ] 3.1 Make the preview frame replaceable by exactly one line: a single marked `<img>`/comment seam in the Demo section — verify the change notes state that the tapes workstream swaps this line for the demos repo's hosted GIF (release-asset URL) and that everything else in the section is untouched by the swap
 
