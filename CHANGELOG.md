@@ -10,6 +10,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Landing site: the project's front door on GitHub Pages — a hand-written,
+  no-build, no-JS static page in `site/` carrying the thesis, the Recall
+  Loop (with a Whiteboard Sessions coming-soon chip), an ask-session preview
+  whose lines byte-match the TUI goldens until the demo tapes re-record, the
+  research citations, the install paths, and the no-telemetry privacy stance.
+  Styling maps the design-kit's tokens into a single custom-properties block
+  (no ad-hoc colors); a small workflow deploys on merge to main. The root
+  README and `docs/` are untouched — the stack bet is ADR 0008.
+
 - `torec stats`: the learner's retention record, visible. A local, read-only
   statistics view over the answered-question history — Streak (current + best,
   by local calendar day; a skipped-only day breaks the run), accuracy

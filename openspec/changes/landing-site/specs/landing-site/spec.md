@@ -49,7 +49,7 @@ Until the demos repo (`total-recall-demos`) re-records its tapes and publishes a
 - **THEN** replacing the preview with the real footage is a one-line change to the page
 
 ### Requirement: How-it-works uses the pinned loop vocabulary and marks the roadmap honestly
-The how-it-works section SHALL describe the resurfacing loop in the glossary's own terms — commit, Commit Question, Feedback, Bonus Question, the stats view — and SHALL mark Whiteboard Sessions as coming soon without describing it as an available feature.
+The how-it-works section SHALL describe the Recall Loop in the glossary's own terms — commit, Commit Question, Feedback, Bonus Question, the stats view — and SHALL mark Whiteboard Sessions as coming soon without describing it as an available feature.
 
 #### Scenario: Loop naming matches the glossary
 - **WHEN** the how-it-works section describes the loop

@@ -1,0 +1,47 @@
+# Landing-site deployment: publishes site/ to GitHub Pages on merge to main.
+# The repo's Pages site is enabled with build_type "workflow" (Settings → Pages
+# → Source: GitHub Actions — already set via the Pages API on 2026-12-19), so
+# this workflow is the only deployment machinery. Rollback is `git revert` of
+# a site commit — nothing else consumes the page (docs/adr/0008).
+name: Deploy landing site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Pages serves one live version: let overlapping deploys queue rather than
+# cancel, so a rapid series of site commits still lands the newest one.
+concurrency:
+  group: landing-site-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

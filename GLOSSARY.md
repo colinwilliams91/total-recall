@@ -30,6 +30,9 @@ _Avoid_: "answer" outside of "Answer Key" phrasing
 The user-facing umbrella for the full cycle: work produces Concepts, Concepts resurface as Questions, and outcomes feed the next round. The boot log's `ARMED` marks the loop configured — never a running daemon; engine language stays stage-specific (Question synthesis, Resurfacing).
 _Avoid_: resurfacing loop, Question synthesis (as names for the umbrella)
 
+**Whiteboard Sessions**:
+Roadmap vocabulary (issue #83): a planned kind of Quiz about defending architectural reasoning. Not shipped, and its Question shape is not yet designed — this entry is rewritten when the design resolves.
+
 ### Difficulty
 
 **Difficulty Level**:
