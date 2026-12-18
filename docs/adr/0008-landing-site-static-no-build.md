@@ -30,7 +30,7 @@ Decisions folded in:
    behavior, not just its copy.
 
 Full design, rejected-alternatives detail, and implementation tasks:
-[openspec change](../../openspec/changes/landing-site/design.md).
+[openspec change](../../openspec/changes/archive/2026-12-19-landing-site/design.md).
 
 ## Consequences
 
