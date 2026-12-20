@@ -49,8 +49,6 @@ Total Recall watches for drift: a startup `OVERRIDE WARNING` fires when your ove
 
 `torec config --show` prints every resolved config key annotated with its source (`[user]` / `[repo]` / `[default]`), plus a `prompt assets:` section listing each asset's resolved source, path, and age. When a quiz goes sideways, you can see exactly what's loaded and why.
 
-## Coming soon
-
 ### ⏱️ Spaced repetition resurfacing
 
 Concepts you mastered a while ago will come back right when you're about to forget them — *when* to re-ask is the next axis after *what* to emphasize and *how hard*. In active planning.

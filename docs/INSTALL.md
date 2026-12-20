@@ -78,6 +78,8 @@ per repo.
 ### Install (Homebrew)
 
 ```sh
+brew install --cask colinwilliams91/tap/total-recall
+# or
 brew tap colinwilliams91/tap https://github.com/colinwilliams91/homebrew-tap
 brew install --cask total-recall
 ```
